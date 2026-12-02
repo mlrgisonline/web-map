@@ -147,16 +147,36 @@ const locationLayer = new ol.layer.Vector({
 });
 
 map.addLayer(locationLayer);
-        document.getElementById('locateButton').addEventListener('click', function() {
+       let watchId = null;
+let following = false;
+
+document.getElementById('locateButton').addEventListener('click', function() {
 
     if (!navigator.geolocation) {
         alert('Your device does not support location services.');
         return;
     }
 
-    navigator.geolocation.getCurrentPosition(
+    // If already following, stop following
+    if (following) {
 
-        // SUCCESS
+        navigator.geolocation.clearWatch(watchId);
+
+        following = false;
+        watchId = null;
+
+        this.innerHTML = '📍 Find My Location';
+
+        return;
+    }
+
+    // Start following
+    following = true;
+
+    this.innerHTML = '⏹ Stop Following';
+
+    watchId = navigator.geolocation.watchPosition(
+
         function(position) {
 
             const longitude = position.coords.longitude;
@@ -172,20 +192,22 @@ map.addLayer(locationLayer);
                 new ol.geom.Point(coordinates)
             );
 
-            // Zoom to the user's location
-            map.getView().animate({
-                center: coordinates,
-                zoom: 16,
-                duration: 1000
-            });
+            // Keep the map centered on the user
+            map.getView().setCenter(coordinates);
+
+            // Only zoom in if currently zoomed farther out
+            if (map.getView().getZoom() < 16) {
+                map.getView().setZoom(16);
+            }
 
         },
 
-        // ERROR
         function(error) {
 
+            console.error('Location error:', error);
+
             alert(
-                'Unable to find your location. Please make sure location permission is enabled.'
+                'Unable to track your location. Please make sure location permission is enabled.'
             );
 
         },
@@ -193,7 +215,7 @@ map.addLayer(locationLayer);
         {
             enableHighAccuracy: true,
             timeout: 10000,
-            maximumAge: 0
+            maximumAge: 1000
         }
 
     );
