@@ -116,6 +116,91 @@ easementLayer
 
         });
 
+        // Create a feature to show the user's location
+const locationFeature = new ol.Feature();
+
+locationFeature.setStyle(
+    new ol.style.Style({
+        image: new ol.style.Circle({
+            radius: 8,
+
+            fill: new ol.style.Fill({
+                color: '#0064FF'
+            }),
+
+            stroke: new ol.style.Stroke({
+                color: 'white',
+                width: 3
+            })
+        })
+    })
+);
+
+
+// Put the location feature in its own layer
+const locationSource = new ol.source.Vector({
+    features: [locationFeature]
+});
+
+const locationLayer = new ol.layer.Vector({
+    source: locationSource
+});
+
+map.addLayer(locationLayer);
+        document.getElementById('locateButton').addEventListener('click', function() {
+
+    if (!navigator.geolocation) {
+        alert('Your device does not support location services.');
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+
+        // SUCCESS
+        function(position) {
+
+            const longitude = position.coords.longitude;
+            const latitude = position.coords.latitude;
+
+            const coordinates = ol.proj.fromLonLat([
+                longitude,
+                latitude
+            ]);
+
+            // Move the blue dot
+            locationFeature.setGeometry(
+                new ol.geom.Point(coordinates)
+            );
+
+            // Zoom to the user's location
+            map.getView().animate({
+                center: coordinates,
+                zoom: 16,
+                duration: 1000
+            });
+
+        },
+
+        // ERROR
+        function(error) {
+
+            alert(
+                'Unable to find your location. Please make sure location permission is enabled.'
+            );
+
+        },
+
+        {
+            enableHighAccuracy: true,
+            timeout: 10000,
+            maximumAge: 0
+        }
+
+    );
+
+});
+
+
     </script>
 
 </body>
