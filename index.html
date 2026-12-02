@@ -37,7 +37,42 @@
 
 
     <script>
+// MLR Conservation Easements
+const easementSource = new ol.source.Vector({
+    format: new ol.format.GeoJSON(),
 
+    url: function(extent) {
+        return 'https://dservices3.arcgis.com/mtA9zsG1MSKLQNza/arcgis/services/MLR_Conservation_Easements_View_WFS/WFSServer?' +
+            'service=WFS&' +
+            'version=2.0.0&' +
+            'request=GetFeature&' +
+            'typeNames=MLR_Conservation_Easements_View_WFS:MLR_CE_Property_Boundaries&' +
+            'outputFormat=GEOJSON&' +
+            'srsName=EPSG:3857&' +
+            'bbox=' + extent.join(',') + ',EPSG:3857';
+    },
+
+    strategy: ol.loadingstrategy.bbox
+});
+
+
+// How the conservation easements will look
+const easementLayer = new ol.layer.Vector({
+    source: easementSource,
+
+    style: new ol.style.Style({
+
+        fill: new ol.style.Fill({
+            color: 'rgba(0, 120, 0, 0.25)'
+        }),
+
+        stroke: new ol.style.Stroke({
+            color: '#007800',
+            width: 2
+        })
+
+    })
+});
         const map = new ol.Map({
 
             target: 'map',
@@ -46,8 +81,8 @@
 
                 new ol.layer.Tile({
                     source: new ol.source.OSM()
-                })
-
+                }),
+easementLayer
             ],
 
             view: new ol.View({
