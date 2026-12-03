@@ -55,67 +55,32 @@
 <button id="locateButton">📍 Find My Location</button>
 
     <script>
-// MLR Conservation Easements
-const easementSource = new ol.source.Vector({
+// MLR Conservation Easements - ArcGIS Feature Service
+const mlrEasements = new ol.layer.Vector({
+  source: new ol.source.Vector({
     format: new ol.format.GeoJSON(),
+    url: function () {
+      return 'https://services3.arcgis.com/mtA9zsG1MSKLQNza/arcgis/rest/services/MLR_CE_Property_Boundaries_View_3857/FeatureServer/0/query' +
+        '?where=1%3D1' +
+        '&outFields=*' +
+        '&returnGeometry=true' +
+        '&outSR=3857' +
+        '&f=geojson';
+    }
+  }),
 
-    url: function(extent) {
-        return 'https://services3.arcgis.com/mtA9zsG1MSKLQNza/arcgis/rest/services/MLR_CE_Property_Boundaries_View_3857/FeatureServer' +
-            'service=WFS&' +
-            'version=2.0.0&' +
-            'request=GetFeature&' +
-            'typeNames=MLR_Conservation_Easements_View_WFS:MLR_CE_Property_Boundaries&' +
-            'outputFormat=GEOJSON&' +
-            'srsName=EPSG:3857&' +
-            'bbox=' + extent.join(',') + ',EPSG:3857';
-    },
-
-    strategy: ol.loadingstrategy.bbox
-});
-
-
-// How the conservation easements will look
-const easementLayer = new ol.layer.Vector({
-    source: easementSource,
-
-    style: new ol.style.Style({
-
-        fill: new ol.style.Fill({
-            color: 'rgba(0, 100, 255, 0.25)'
-        }),
-
-        stroke: new ol.style.Stroke({
-            color: '#0000ff',
-            width: 2
-        })
-
+  style: new ol.style.Style({
+    stroke: new ol.style.Stroke({
+      color: '#0066ff',
+      width: 2
+    }),
+    fill: new ol.style.Fill({
+      color: 'rgba(0, 102, 255, 0.15)'
     })
+  })
 });
-        const map = new ol.Map({
 
-            target: 'map',
-
-            layers: [
-
-                new ol.layer.Tile({
-                    source: new ol.source.OSM()
-                }),
-easementLayer
-            ],
-
-            view: new ol.View({
-
-                center: ol.proj.fromLonLat([
-                    -110.5,
-                    46.8
-                ]),
-
-                zoom: 6
-
-            })
-
-        });
-
+map.addLayer(mlrEasements);
         // Create a feature to show the user's location
 const locationFeature = new ol.Feature();
 
