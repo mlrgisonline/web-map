@@ -218,7 +218,7 @@
  type="radio"
  name="basemap"
  value="topo">
- Topo
+ Topographic
  </label>
 
  </div>
@@ -253,16 +253,17 @@
 
  });
 
-   // =====================================================
- // World Topo Map
+
+ // =====================================================
+ // AERIAL BASEMAP
  // =====================================================
 
- const topoLayer = new ol.layer.Tile({
+ const aerialLayer = new ol.layer.Tile({
 
  source: new ol.source.XYZ({
 
  url:
- 'https://server.arcgisonline.com/arcgis/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+ 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
 
  attributions:
  'Tiles © Esri'
@@ -275,15 +276,15 @@
 
 
  // =====================================================
- // AERIAL BASEMAP
+ // TOPOGRAPHIC BASEMAP
  // =====================================================
 
- const aerialLayer = new ol.layer.Tile({
+ const topoLayer = new ol.layer.Tile({
 
  source: new ol.source.XYZ({
 
  url:
- 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+ 'https://server.arcgisonline.com/arcgis/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
 
  attributions:
  'Tiles © Esri'
@@ -316,7 +317,7 @@
  '?where=1%3D1' +
  '&geometry=' + encodeURIComponent(geometry) +
  '&geometryType=esriGeometryEnvelope' +
- '&inSR=32100' +
+ '&inSR=3857' +
  '&spatialRel=esriSpatialRelIntersects' +
  '&outFields=*' +
  '&returnGeometry=true' +
@@ -346,70 +347,17 @@
  );
 
 
-const features =
-geojsonFormat.readFeatures(data, {
+ const features =
+ geojsonFormat.readFeatures(data, {
 
-dataProjection: 'EPSG:3857',
+ dataProjection: 'EPSG:3857',
 
-featureProjection: 'EPSG:3857'
+ featureProjection: 'EPSG:3857'
 
-});
-
-
-// Prevent the same easement from being loaded
-// more than once by overlapping BBOX requests.
-
-const newFeatures = [];
+ });
 
 
-features.forEach(function(feature) {
-
- const objectId =
- feature.get('OBJECTID');
-
-
- if (
- objectId !== undefined &&
- objectId !== null
- ) {
-
-  const featureId =
-  'MLR_' + objectId;
-
-
-  feature.setId(
-  featureId
-  );
-
-
-  // Only add the feature if it isn't already loaded
-  if (
-  !mlrSource.getFeatureById(featureId)
-  ) {
-
-   newFeatures.push(
-   feature
-   );
-
-  }
-
- }
-
- else {
-
-  // Fallback in case OBJECTID is ever missing
-  newFeatures.push(
-  feature
-  );
-
- }
-
-});
-
-
-mlrSource.addFeatures(
-newFeatures
-);
+ mlrSource.addFeatures(features);
 
  })
 
@@ -501,6 +449,8 @@ newFeatures
 
  aerialLayer,
 
+ topoLayer,
+
  mlrLayer,
 
  highlightLayer
@@ -539,30 +489,41 @@ newFeatures
  function() {
 
 
-if (this.value === 'osm') {
+ // OpenStreetMap
+ if (this.value === 'osm') {
 
-  osmLayer.setVisible(true);
-  aerialLayer.setVisible(false);
-  topoLayer.setVisible(false);
+ osmLayer.setVisible(true);
 
-}
+ aerialLayer.setVisible(false);
 
-if (this.value === 'aerial') {
+ topoLayer.setVisible(false);
 
-  osmLayer.setVisible(false);
-  aerialLayer.setVisible(true);
-  topoLayer.setVisible(false);
+ }
 
-}
 
-if (this.value === 'topo') {
+ // Aerial imagery
+ if (this.value === 'aerial') {
 
-  osmLayer.setVisible(false);
-  aerialLayer.setVisible(false);
-  topoLayer.setVisible(true);
+ osmLayer.setVisible(false);
 
-}
-  
+ aerialLayer.setVisible(true);
+
+ topoLayer.setVisible(false);
+
+ }
+
+
+ // Esri World Topographic
+ if (this.value === 'topo') {
+
+ osmLayer.setVisible(false);
+
+ aerialLayer.setVisible(false);
+
+ topoLayer.setVisible(true);
+
+ }
+
  });
 
  });
