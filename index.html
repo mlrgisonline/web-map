@@ -298,7 +298,6 @@
 
  // =====================================================
  // MLR CONSERVATION EASEMENTS
- // Load only features inside the current map extent
  // =====================================================
 
  const geojsonFormat = new ol.format.GeoJSON();
@@ -311,6 +310,7 @@
  loader: function(extent, resolution, projection) {
 
  const geometry = extent.join(',');
+
 
  const url =
  'https://services3.arcgis.com/mtA9zsG1MSKLQNza/arcgis/rest/services/MLR_CE_Property_Boundaries_view/FeatureServer/0/query' +
@@ -330,9 +330,11 @@
  .then(function(response) {
 
  if (!response.ok) {
+
  throw new Error(
  'MLR request failed: ' + response.status
  );
+
  }
 
  return response.json();
@@ -357,7 +359,70 @@
  });
 
 
- mlrSource.addFeatures(features);
+ // =====================================================
+ // PREVENT DUPLICATE FEATURES
+ // =====================================================
+
+ const newFeatures = [];
+
+
+ features.forEach(function(feature) {
+
+ const objectId =
+ feature.get('OBJECTID');
+
+
+ if (
+ objectId !== undefined &&
+ objectId !== null
+ ) {
+
+ const featureId =
+ 'MLR_' + objectId;
+
+
+ // Give this feature a stable OpenLayers ID
+ feature.setId(
+ featureId
+ );
+
+
+ // Only add it if this OBJECTID is not already loaded
+ if (
+ !mlrSource.getFeatureById(
+ featureId
+ )
+ ) {
+
+ newFeatures.push(
+ feature
+ );
+
+ }
+
+ }
+
+ else {
+
+ // Fallback if OBJECTID is unexpectedly missing
+ newFeatures.push(
+ feature
+ );
+
+ }
+
+ });
+
+
+ mlrSource.addFeatures(
+ newFeatures
+ );
+
+
+ console.log(
+ 'MLR features actually added:',
+ newFeatures.length
+ );
 
  })
 
@@ -368,7 +433,9 @@
  error
  );
 
- mlrSource.removeLoadedExtent(extent);
+ mlrSource.removeLoadedExtent(
+ extent
+ );
 
  });
 
@@ -407,10 +474,12 @@
  // SELECTED EASEMENT HIGHLIGHT
  // =====================================================
 
- const highlightSource = new ol.source.Vector();
+ const highlightSource =
+ new ol.source.Vector();
 
 
- const highlightLayer = new ol.layer.Vector({
+ const highlightLayer =
+ new ol.layer.Vector({
 
  source: highlightSource,
 
@@ -431,7 +500,9 @@
 
 
  // Keep cyan highlight above normal easements
- highlightLayer.setZIndex(50);
+ highlightLayer.setZIndex(
+ 50
+ );
 
 
 
@@ -513,7 +584,7 @@
  }
 
 
- // Esri World Topographic
+ // Topographic
  if (this.value === 'topo') {
 
  osmLayer.setVisible(false);
@@ -534,7 +605,8 @@
  // USER LOCATION MARKER
  // =====================================================
 
- const locationFeature = new ol.Feature();
+ const locationFeature =
+ new ol.Feature();
 
 
  locationFeature.setStyle(
@@ -561,11 +633,13 @@
  );
 
 
+
  // =====================================================
  // USER LOCATION LAYER
  // =====================================================
 
- const locationSource = new ol.source.Vector({
+ const locationSource =
+ new ol.source.Vector({
 
  features: [
  locationFeature
@@ -574,18 +648,22 @@
  });
 
 
- const locationLayer = new ol.layer.Vector({
+ const locationLayer =
+ new ol.layer.Vector({
 
  source: locationSource
 
  });
 
 
- // Keep location dot above everything
- locationLayer.setZIndex(100);
+ locationLayer.setZIndex(
+ 100
+ );
 
 
- map.addLayer(locationLayer);
+ map.addLayer(
+ locationLayer
+ );
 
 
 
@@ -594,18 +672,25 @@
  // =====================================================
 
  const popupElement =
- document.getElementById('popup');
+ document.getElementById(
+ 'popup'
+ );
 
 
  const popupContent =
- document.getElementById('popupContent');
+ document.getElementById(
+ 'popupContent'
+ );
 
 
  const popupCloser =
- document.getElementById('popupCloser');
+ document.getElementById(
+ 'popupCloser'
+ );
 
 
- const popupOverlay = new ol.Overlay({
+ const popupOverlay =
+ new ol.Overlay({
 
  element: popupElement,
 
@@ -620,7 +705,9 @@
  });
 
 
- map.addOverlay(popupOverlay);
+ map.addOverlay(
+ popupOverlay
+ );
 
 
 
@@ -801,13 +888,11 @@
  function(event) {
 
 
- // Close existing popup
  popupOverlay.setPosition(
  undefined
  );
 
 
- // Remove any previous cyan selection
  highlightSource.clear();
 
 
@@ -819,7 +904,6 @@
  function(feature, layer) {
 
 
- // Only select actual MLR easements
  if (
  layer === mlrLayer
  ) {
@@ -832,7 +916,6 @@
 
  {
 
- // Makes tapping easements easier on mobile
  hitTolerance: 5
 
  }
@@ -840,17 +923,12 @@
  );
 
 
- // Empty map space was clicked
  if (!clickedFeature) {
 
  return;
 
  }
 
-
- // =====================================================
- // HIGHLIGHT SELECTED EASEMENT
- // =====================================================
 
  const highlightedFeature =
  clickedFeature.clone();
@@ -860,10 +938,6 @@
  highlightedFeature
  );
 
-
- // =====================================================
- // SHOW ATTRIBUTE POPUP
- // =====================================================
 
  showEasementPopup(
 
@@ -888,16 +962,15 @@
  function() {
 
 
- // Close popup
  popupOverlay.setPosition(
  undefined
  );
 
 
- // Remove cyan selection
  highlightSource.clear();
 
  }
+
  );
 
 
@@ -907,7 +980,9 @@
  // =====================================================
 
  const locateButton =
- document.getElementById('locateButton');
+ document.getElementById(
+ 'locateButton'
+ );
 
 
  let watchId = null;
@@ -915,7 +990,9 @@
  let following = false;
 
 
- locateButton.addEventListener('click', function() {
+ locateButton.addEventListener(
+ 'click',
+ function() {
 
 
  if (!navigator.geolocation) {
@@ -943,16 +1020,20 @@
 
  }
 
+
  watchId = null;
 
  following = false;
 
+
  locateButton.innerHTML =
  '📍 Find My Location';
+
 
  return;
 
  }
+
 
 
  // =====================================================
@@ -960,6 +1041,7 @@
  // =====================================================
 
  following = true;
+
 
  locateButton.innerHTML =
  '⏹ Stop Following';
@@ -975,8 +1057,10 @@
 
  function(position) {
 
+
  const longitude =
  position.coords.longitude;
+
 
  const latitude =
  position.coords.latitude;
@@ -992,7 +1076,6 @@
  ]);
 
 
- // Move the location dot
  locationFeature.setGeometry(
 
  new ol.geom.Point(
@@ -1002,13 +1085,11 @@
  );
 
 
- // Keep map centered on user
  map.getView().setCenter(
  coordinates
  );
 
 
- // Zoom in if needed
  if (
  map.getView().getZoom() < 16
  ) {
@@ -1027,6 +1108,7 @@
  // -----------------------------------------------------
 
  function(error) {
+
 
  console.error(
  'Location error:',
@@ -1080,7 +1162,9 @@
  }
 
 
- alert(message);
+ alert(
+ message
+ );
 
  },
 
@@ -1090,16 +1174,20 @@
  // -----------------------------------------------------
 
  {
+
  enableHighAccuracy: true,
 
  timeout: 15000,
 
  maximumAge: 2000
+
  }
 
  );
 
- });
+ }
+
+ );
 
  </script>
 
