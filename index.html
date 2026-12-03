@@ -92,6 +92,88 @@
  cursor: pointer;
  }
 
+
+ /* Easement popup */
+ .ol-popup {
+ position: absolute;
+
+ background-color: white;
+
+ box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+
+ padding: 15px;
+
+ border-radius: 8px;
+ border: 1px solid #cccccc;
+
+ min-width: 260px;
+ max-width: 350px;
+
+ font-family: Arial, sans-serif;
+ font-size: 14px;
+
+ transform: translate(-50%, calc(-100% - 14px));
+ }
+
+
+ /* Popup pointer */
+ .ol-popup::after {
+ content: "";
+
+ position: absolute;
+
+ bottom: -10px;
+ left: 50%;
+
+ margin-left: -10px;
+
+ border-width: 10px 10px 0;
+ border-style: solid;
+
+ border-color: white transparent transparent transparent;
+ }
+
+
+ /* Popup close button */
+ #popupCloser {
+ position: absolute;
+
+ top: 5px;
+ right: 7px;
+
+ background: transparent;
+ border: none;
+
+ color: #666;
+
+ font-size: 22px;
+ line-height: 22px;
+
+ cursor: pointer;
+ }
+
+
+ .popup-title {
+ color: #0066CC;
+
+ font-size: 17px;
+ font-weight: bold;
+
+ margin-bottom: 10px;
+
+ padding-right: 20px;
+ }
+
+
+ .popup-row {
+ margin-bottom: 6px;
+ }
+
+
+ .popup-label {
+ font-weight: bold;
+ }
+
  </style>
 
 </head>
@@ -130,6 +212,21 @@
  value="aerial">
  Aerial
  </label>
+
+ </div>
+
+
+ <!-- Easement attribute popup -->
+ <div id="popup" class="ol-popup">
+
+ <button
+ id="popupCloser"
+ type="button"
+ aria-label="Close popup">
+ ×
+ </button>
+
+ <div id="popupContent"></div>
 
  </div>
 
@@ -287,11 +384,10 @@
 
  layers: [
 
- // Basemaps
  osmLayer,
+
  aerialLayer,
 
- // MLR layer above basemaps
  mlrLayer
 
  ],
@@ -328,7 +424,6 @@
  function() {
 
 
- // OpenStreetMap selected
  if (this.value === 'osm') {
 
  osmLayer.setVisible(true);
@@ -338,7 +433,6 @@
  }
 
 
- // Aerial selected
  if (this.value === 'aerial') {
 
  osmLayer.setVisible(false);
@@ -404,11 +498,296 @@
  });
 
 
- // Keep the location dot above the MLR polygons
  locationLayer.setZIndex(100);
 
 
  map.addLayer(locationLayer);
+
+
+
+ // =====================================================
+ // EASEMENT ATTRIBUTE POPUP
+ // =====================================================
+
+ const popupElement =
+ document.getElementById('popup');
+
+
+ const popupContent =
+ document.getElementById('popupContent');
+
+
+ const popupCloser =
+ document.getElementById('popupCloser');
+
+
+ const popupOverlay = new ol.Overlay({
+
+ element: popupElement,
+
+ autoPan: {
+
+ animation: {
+ duration: 250
+ }
+
+ }
+
+ });
+
+
+ map.addOverlay(popupOverlay);
+
+
+
+ // =====================================================
+ // SAFE ATTRIBUTE TEXT
+ // =====================================================
+
+ function safeText(value) {
+
+ if (
+ value === null ||
+ value === undefined ||
+ value === ''
+ ) {
+
+ return 'Not available';
+
+ }
+
+
+ return String(value)
+
+ .replace(/&/g, '&amp;')
+
+ .replace(/</g, '&lt;')
+
+ .replace(/>/g, '&gt;')
+
+ .replace(/"/g, '&quot;')
+
+ .replace(/'/g, '&#039;');
+
+ }
+
+
+
+ // =====================================================
+ // SHOW EASEMENT POPUP
+ // =====================================================
+
+ function showEasementPopup(
+ feature,
+ coordinate
+ ) {
+
+ const ceNumber =
+ safeText(
+ feature.get('CE_NUM_ALL')
+ );
+
+
+ const county =
+ safeText(
+ feature.get('COUNTY')
+ );
+
+
+ const acres =
+ safeText(
+ feature.get('TTL_DB_AC')
+ );
+
+
+ const year =
+ safeText(
+ feature.get('YEAR_REC')
+ );
+
+
+ const watershed =
+ safeText(
+ feature.get('WATERSHED')
+ );
+
+
+ const ecosystem =
+ safeText(
+ feature.get('ECOSYSTEM')
+ );
+
+
+ const recordingInfo =
+ safeText(
+ feature.get('REC_INFO')
+ );
+
+
+ popupContent.innerHTML =
+
+ '<div class="popup-title">' +
+
+ 'MLR CE #' +
+ ceNumber +
+
+ '</div>' +
+
+
+ '<div class="popup-row">' +
+
+ '<span class="popup-label">' +
+ 'County:' +
+ '</span> ' +
+
+ county +
+
+ '</div>' +
+
+
+ '<div class="popup-row">' +
+
+ '<span class="popup-label">' +
+ 'Acres:' +
+ '</span> ' +
+
+ acres +
+
+ '</div>' +
+
+
+ '<div class="popup-row">' +
+
+ '<span class="popup-label">' +
+ 'Year Recorded:' +
+ '</span> ' +
+
+ year +
+
+ '</div>' +
+
+
+ '<div class="popup-row">' +
+
+ '<span class="popup-label">' +
+ 'Watershed:' +
+ '</span> ' +
+
+ watershed +
+
+ '</div>' +
+
+
+ '<div class="popup-row">' +
+
+ '<span class="popup-label">' +
+ 'Ecosystem:' +
+ '</span> ' +
+
+ ecosystem +
+
+ '</div>' +
+
+
+ '<div class="popup-row">' +
+
+ '<span class="popup-label">' +
+ 'Recording Information:' +
+ '</span><br>' +
+
+ recordingInfo +
+
+ '</div>';
+
+
+ popupOverlay.setPosition(
+ coordinate
+ );
+
+ }
+
+
+
+ // =====================================================
+ // CLICK AN MLR EASEMENT
+ // =====================================================
+
+ map.on(
+ 'singleclick',
+ function(event) {
+
+
+ // Close an existing popup first
+ popupOverlay.setPosition(
+ undefined
+ );
+
+
+ const clickedFeature =
+ map.forEachFeatureAtPixel(
+
+ event.pixel,
+
+ function(feature, layer) {
+
+
+ // Only respond to features from the MLR layer
+ if (
+ layer === mlrLayer
+ ) {
+
+ return feature;
+
+ }
+
+ },
+
+ {
+
+ // Makes tapping polygons easier on mobile
+ hitTolerance: 5
+
+ }
+
+ );
+
+
+ // Nothing clicked
+ if (!clickedFeature) {
+
+ return;
+
+ }
+
+
+ showEasementPopup(
+
+ clickedFeature,
+
+ event.coordinate
+
+ );
+
+ }
+
+ );
+
+
+
+ // =====================================================
+ // CLOSE POPUP
+ // =====================================================
+
+ popupCloser.addEventListener(
+ 'click',
+ function() {
+
+ popupOverlay.setPosition(
+ undefined
+ );
+
+ }
+ );
 
 
 
@@ -428,7 +807,6 @@
  locateButton.addEventListener('click', function() {
 
 
- // Check whether the browser supports geolocation
  if (!navigator.geolocation) {
 
  alert(
@@ -493,7 +871,6 @@
  position.coords.latitude;
 
 
- // GPS coordinates to Web Mercator
  const coordinates =
  ol.proj.fromLonLat([
 
@@ -504,7 +881,7 @@
  ]);
 
 
- // Move the blue location dot
+ // Move the location dot
  locationFeature.setGeometry(
 
  new ol.geom.Point(
@@ -514,13 +891,13 @@
  );
 
 
- // Keep the map centered on the user
+ // Keep map centered on user
  map.getView().setCenter(
  coordinates
  );
 
 
- // Zoom in when tracking first begins
+ // Zoom in if needed
  if (
  map.getView().getZoom() < 16
  ) {
