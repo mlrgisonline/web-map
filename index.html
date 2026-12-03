@@ -162,6 +162,54 @@
 .popup-label {
   font-weight: bold;
 }
+    #ceSearch {
+  position: absolute;
+  top: 60px;
+  left: 10px;
+  z-index: 1000;
+
+  background: white;
+  padding: 8px;
+
+  border-radius: 6px;
+
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
+
+  font-family: Arial, sans-serif;
+}
+
+#ceSearchInput {
+  width: 110px;
+  padding: 7px;
+
+  border: 1px solid #aaa;
+  border-radius: 4px;
+
+  font-size: 14px;
+}
+
+#ceSearchButton {
+  padding: 7px 10px;
+
+  background: #0066CC;
+  color: white;
+
+  border: none;
+  border-radius: 4px;
+
+  cursor: pointer;
+}
+
+#ceSearchButton:hover {
+  background: #004f9e;
+}
+
+#ceSearchMessage {
+  margin-top: 5px;
+
+  font-size: 12px;
+  color: #cc0000;
+}
   </style>
 
 </head>
@@ -171,6 +219,20 @@
 
   <!-- Map -->
   <div id="map"></div>
+  <div id="ceSearch">
+  <input
+    type="text"
+    id="ceSearchInput"
+    placeholder="Enter CE #"
+    aria-label="Enter CE number"
+  >
+
+  <button id="ceSearchButton" type="button">
+    Search
+  </button>
+
+  <div id="ceSearchMessage"></div>
+</div>
 <div id="popup" class="ol-popup">
 
   <button id="popupCloser" class="popup-closer" type="button">
@@ -409,6 +471,204 @@ document
     })
 
   });
+    // =====================================================
+// SEARCH MLR EASEMENTS BY CE NUMBER
+// =====================================================
+
+const ceSearchInput =
+  document.getElementById('ceSearchInput');
+
+const ceSearchButton =
+  document.getElementById('ceSearchButton');
+
+const ceSearchMessage =
+  document.getElementById('ceSearchMessage');
+
+
+function searchCE() {
+
+  let ceNumber =
+    ceSearchInput.value.trim();
+
+
+  // Remove "CE" if user types something like CE 001
+  ceNumber = ceNumber
+    .replace(/^CE[\s#-]*/i, '')
+    .trim();
+
+
+  if (!ceNumber) {
+
+    ceSearchMessage.textContent =
+      'Enter a CE number.';
+
+    return;
+
+  }
+
+
+  ceSearchMessage.textContent =
+    'Searching...';
+
+
+  const queryUrl =
+    'https://services3.arcgis.com/mtA9zsG1MSKLQNza/arcgis/rest/services/MLR_CE_Property_Boundaries_View_3857/FeatureServer/0/query' +
+    '?where=' +
+    encodeURIComponent(
+      "CE_NUM_ALL='" + ceNumber + "'"
+    ) +
+    '&outFields=*' +
+    '&returnGeometry=true' +
+    '&outSR=3857' +
+    '&f=geojson';
+
+
+  fetch(queryUrl)
+
+    .then(function(response) {
+
+      if (!response.ok) {
+
+        throw new Error(
+          'Search request failed: ' +
+          response.status
+        );
+
+      }
+
+      return response.json();
+
+    })
+
+    .then(function(data) {
+
+
+      // -----------------------------------------------
+      // NOTHING FOUND
+      // -----------------------------------------------
+
+      if (
+        !data.features ||
+        data.features.length === 0
+      ) {
+
+        ceSearchMessage.textContent =
+          'CE #' + ceNumber + ' not found.';
+
+        return;
+
+      }
+
+
+      // -----------------------------------------------
+      // READ SEARCH RESULT
+      // -----------------------------------------------
+
+      const searchFeatures =
+        geojsonFormat.readFeatures(
+          data,
+          {
+
+            dataProjection:
+              'EPSG:3857',
+
+            featureProjection:
+              'EPSG:3857'
+
+          }
+        );
+
+
+      // -----------------------------------------------
+      // CALCULATE EXTENT OF THE CE
+      // -----------------------------------------------
+
+      const extent =
+        ol.extent.createEmpty();
+
+
+      searchFeatures.forEach(
+        function(feature) {
+
+          ol.extent.extend(
+
+            extent,
+
+            feature
+              .getGeometry()
+              .getExtent()
+
+          );
+
+        }
+      );
+
+
+      // -----------------------------------------------
+      // ZOOM TO THE CE
+      // -----------------------------------------------
+
+      map.getView().fit(
+        extent,
+        {
+
+          padding: [
+            80,
+            80,
+            80,
+            80
+          ],
+
+          duration: 800,
+
+          maxZoom: 16
+
+        }
+      );
+
+
+      // -----------------------------------------------
+      // SUCCESS MESSAGE
+      // -----------------------------------------------
+
+      ceSearchMessage.textContent =
+        'CE #' + ceNumber;
+
+
+    })
+
+
+    .catch(function(error) {
+
+      console.error(
+        'CE search error:',
+        error
+      );
+
+      ceSearchMessage.textContent =
+        'Search failed.';
+
+    });
+  ceSearchButton.addEventListener(
+  'click',
+  searchCE
+);
+  ceSearchInput.addEventListener(
+  'keydown',
+  function(event) {
+
+    if (event.key === 'Enter') {
+
+      event.preventDefault();
+
+      searchCE();
+
+    }
+
+  }
+);
+
+}
     // =====================================================
 // MLR ATTRIBUTE POPUP
 // =====================================================
