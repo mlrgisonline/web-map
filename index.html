@@ -539,30 +539,29 @@ newFeatures
  function() {
 
 
- if (this.value === 'osm') {
+if (this.value === 'osm') {
 
- osmLayer.setVisible(true);
+  osmLayer.setVisible(true);
+  aerialLayer.setVisible(false);
+  topoLayer.setVisible(false);
 
- aerialLayer.setVisible(false);
+}
 
- }
+if (this.value === 'aerial') {
 
+  osmLayer.setVisible(false);
+  aerialLayer.setVisible(true);
+  topoLayer.setVisible(false);
 
- if (this.value === 'aerial') {
+}
 
- osmLayer.setVisible(false);
-
- aerialLayer.setVisible(true);
-
- }
-  
 if (this.value === 'topo') {
 
- osmLayer.setVisible(false);
+  osmLayer.setVisible(false);
+  aerialLayer.setVisible(false);
+  topoLayer.setVisible(true);
 
- topoLayer.setVisible(true);
- 
- }
+}
   
  });
 
