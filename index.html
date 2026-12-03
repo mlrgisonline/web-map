@@ -77,136 +77,146 @@
 
   <script>
 
-    // =====================================================
-    // 1. CREATE THE MAP
-    // =====================================================
+  // =====================================================
+  // BASEMAP
+  // =====================================================
 
-    const map = new ol.Map({
-
-      target: 'map',
-
-      layers: [
-
-        // OpenStreetMap basemap
-        new ol.layer.Tile({
-          source: new ol.source.OSM()
-        })
-
-      ],
-
-      view: new ol.View({
-
-        // Start approximately over Montana
-        center: ol.proj.fromLonLat([
-          -112.04,
-          46.59
-        ]),
-
-        zoom: 7
-
-      })
-
-    });
+  const osmLayer = new ol.layer.Tile({
+    source: new ol.source.OSM()
+  });
 
 
+  // =====================================================
+  // MLR CONSERVATION EASEMENTS
+  // Load only features inside the current map extent
+  // =====================================================
 
-    // =====================================================
-    // 2. MLR CONSERVATION EASEMENT LAYER
-    // =====================================================
+  const geojsonFormat = new ol.format.GeoJSON();
 
-    const mlrSource = new ol.source.Vector({
 
-      format: new ol.format.GeoJSON(),
+  const mlrSource = new ol.source.Vector({
 
-      url:
+    strategy: ol.loadingstrategy.bbox,
+
+    loader: function(extent, resolution, projection) {
+
+      const geometry = extent.join(',');
+
+      const url =
         'https://services3.arcgis.com/mtA9zsG1MSKLQNza/arcgis/rest/services/MLR_CE_Property_Boundaries_View_3857/FeatureServer/0/query' +
         '?where=1%3D1' +
+        '&geometry=' + encodeURIComponent(geometry) +
+        '&geometryType=esriGeometryEnvelope' +
+        '&inSR=3857' +
+        '&spatialRel=esriSpatialRelIntersects' +
         '&outFields=*' +
         '&returnGeometry=true' +
         '&outSR=3857' +
-        '&f=geojson'
-
-    });
+        '&f=geojson';
 
 
-    const mlrEasements = new ol.layer.Vector({
+      fetch(url)
 
-      source: mlrSource,
+        .then(function(response) {
 
-      style: new ol.style.Style({
+          if (!response.ok) {
+            throw new Error(
+              'MLR request failed: ' + response.status
+            );
+          }
 
-        // Blue outline
-        stroke: new ol.style.Stroke({
-          color: '#0066FF',
-          width: 2
-        }),
-
-        // Light transparent blue fill
-        fill: new ol.style.Fill({
-          color: 'rgba(0, 102, 255, 0.15)'
-        })
-
-      })
-
-    });
-
-
-    // Add the easements to the map
-    map.addLayer(mlrEasements);
-
-
-
-    // =====================================================
-    // 3. CREATE USER LOCATION MARKER
-    // =====================================================
-
-    const locationFeature = new ol.Feature();
-
-
-    locationFeature.setStyle(
-
-      new ol.style.Style({
-
-        image: new ol.style.Circle({
-
-          radius: 8,
-
-          fill: new ol.style.Fill({
-            color: '#0064FF'
-          }),
-
-          stroke: new ol.style.Stroke({
-            color: '#FFFFFF',
-            width: 3
-          })
+          return response.json();
 
         })
 
+        .then(function(data) {
+
+          console.log(
+            'MLR features returned:',
+            data.features ? data.features.length : 0
+          );
+
+
+          const features =
+            geojsonFormat.readFeatures(data, {
+
+              dataProjection: 'EPSG:3857',
+
+              featureProjection: 'EPSG:3857'
+
+            });
+
+
+          mlrSource.addFeatures(features);
+
+        })
+
+        .catch(function(error) {
+
+          console.error(
+            'MLR layer error:',
+            error
+          );
+
+          mlrSource.removeLoadedExtent(extent);
+
+        });
+
+    }
+
+  });
+
+
+
+  // =====================================================
+  // MLR LAYER STYLE
+  // =====================================================
+
+  const mlrLayer = new ol.layer.Vector({
+
+    source: mlrSource,
+
+    style: new ol.style.Style({
+
+      stroke: new ol.style.Stroke({
+        color: '#0066FF',
+        width: 2
+      }),
+
+      fill: new ol.style.Fill({
+        color: 'rgba(0, 102, 255, 0.15)'
       })
 
-    );
+    })
+
+  });
 
 
 
-    // =====================================================
-    // 4. CREATE LOCATION LAYER
-    // =====================================================
+  // =====================================================
+  // CREATE MAP
+  // =====================================================
 
-    const locationSource = new ol.source.Vector({
+  const map = new ol.Map({
 
-      features: [
-        locationFeature
-      ]
+    target: 'map',
 
-    });
+    layers: [
+      osmLayer,
+      mlrLayer
+    ],
 
+    view: new ol.View({
 
-    const locationLayer = new ol.layer.Vector({
+      center: ol.proj.fromLonLat([
+        -112.04,
+        46.59
+      ]),
 
-      source: locationSource
+      zoom: 7
 
-    });
+    })
 
+  });
 
-    // Keep location marker above the easements
-    locationLayer.setZIndex(
+</script>
