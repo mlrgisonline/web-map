@@ -32,6 +32,7 @@
  height: 100vh;
  }
 
+
  /* Find My Location button */
  #locateButton {
  position: absolute;
@@ -59,6 +60,38 @@
  background: #f2f2f2;
  }
 
+
+ /* Basemap selector */
+ #basemapControl {
+ position: absolute;
+ top: 10px;
+ right: 10px;
+ z-index: 1000;
+
+ background: white;
+ color: #333;
+
+ border-radius: 6px;
+
+ padding: 10px 14px;
+
+ font-family: Arial, sans-serif;
+ font-size: 14px;
+
+ box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+ }
+
+ #basemapControl strong {
+ display: block;
+ margin-bottom: 6px;
+ }
+
+ #basemapControl label {
+ display: block;
+ margin-top: 5px;
+ cursor: pointer;
+ }
+
  </style>
 
 </head>
@@ -69,20 +102,71 @@
  <!-- Map -->
  <div id="map"></div>
 
+
  <!-- Location button -->
  <button id="locateButton" type="button">
  📍 Find My Location
  </button>
 
 
+ <!-- Basemap selector -->
+ <div id="basemapControl">
+
+ <strong>Basemap</strong>
+
+ <label>
+ <input
+ type="radio"
+ name="basemap"
+ value="osm"
+ checked>
+ OpenStreetMap
+ </label>
+
+ <label>
+ <input
+ type="radio"
+ name="basemap"
+ value="aerial">
+ Aerial
+ </label>
+
+ </div>
+
+
  <script>
 
  // =====================================================
- // BASEMAP
+ // OPENSTREETMAP BASEMAP
  // =====================================================
 
  const osmLayer = new ol.layer.Tile({
- source: new ol.source.OSM()
+
+ source: new ol.source.OSM(),
+
+ visible: true
+
+ });
+
+
+ // =====================================================
+ // AERIAL BASEMAP
+ // =====================================================
+
+ const aerialLayer = new ol.layer.Tile({
+
+ source: new ol.source.XYZ({
+
+ url:
+ 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+
+ attributions:
+ 'Tiles © Esri'
+
+ }),
+
+ visible: false
+
  });
 
 
@@ -202,8 +286,14 @@
  target: 'map',
 
  layers: [
+
+ // Basemaps
  osmLayer,
+ aerialLayer,
+
+ // MLR layer above basemaps
  mlrLayer
+
  ],
 
  view: new ol.View({
@@ -216,6 +306,48 @@
  zoom: 7
 
  })
+
+ });
+
+
+
+ // =====================================================
+ // BASEMAP SELECTOR
+ // =====================================================
+
+ const basemapButtons =
+ document.querySelectorAll(
+ 'input[name="basemap"]'
+ );
+
+
+ basemapButtons.forEach(function(button) {
+
+ button.addEventListener(
+ 'change',
+ function() {
+
+
+ // OpenStreetMap selected
+ if (this.value === 'osm') {
+
+ osmLayer.setVisible(true);
+
+ aerialLayer.setVisible(false);
+
+ }
+
+
+ // Aerial selected
+ if (this.value === 'aerial') {
+
+ osmLayer.setVisible(false);
+
+ aerialLayer.setVisible(true);
+
+ }
+
+ });
 
  });
 
@@ -361,9 +493,7 @@
  position.coords.latitude;
 
 
- // GPS provides longitude/latitude in EPSG:4326.
- // Convert to the Web Mercator coordinates used by map.
-
+ // GPS coordinates to Web Mercator
  const coordinates =
  ol.proj.fromLonLat([
 
@@ -374,8 +504,7 @@
  ]);
 
 
- // Move the blue location dot.
-
+ // Move the blue location dot
  locationFeature.setGeometry(
 
  new ol.geom.Point(
@@ -385,16 +514,13 @@
  );
 
 
- // Keep the map centered on the current GPS position.
-
+ // Keep the map centered on the user
  map.getView().setCenter(
  coordinates
  );
 
 
- // Zoom in when tracking first begins.
- // Once at zoom 16 or closer, don't keep resetting zoom.
-
+ // Zoom in when tracking first begins
  if (
  map.getView().getZoom() < 16
  ) {
@@ -419,8 +545,6 @@
  error
  );
 
-
- // Stop the existing watch if one exists.
 
  if (watchId !== null) {
 
