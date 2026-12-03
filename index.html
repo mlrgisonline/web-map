@@ -2,194 +2,62 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
+  <meta charset="UTF-8">
 
-    <title>Matt's Web Map</title>
+  <title>Matt's Web Map</title>
 
-    <!-- Load OpenLayers styling -->
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/ol@10.7.0/ol.css">
+  <!-- Load OpenLayers styling -->
+  <link rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/ol@10.7.0/ol.css">
 
-    <!-- Load OpenLayers -->
-    <script src="https://cdn.jsdelivr.net/npm/ol@10.7.0/dist/ol.js"></script>
+  <!-- Load OpenLayers -->
+  <script src="https://cdn.jsdelivr.net/npm/ol@10.7.0/dist/ol.js"></script>
 
-    <style>
+  <style>
 
-        html, body {
-            margin: 0;
-            width: 100%;
-            height: 100%;
-        }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+    }
 
-        #map {
-            width: 100%;
-            height: 100%;
-        }
-        
-#locateButton {
-    position: absolute;
-    top: 10px;
-    left: 50px;
-    z-index: 1000;
+    #map {
+      width: 100%;
+      height: 100%;
+    }
 
-    background: white;
-    color: #333;
-    border: 2px solid #0064FF;
-    border-radius: 6px;
+    #locateButton {
+      position: absolute;
+      top: 10px;
+      left: 50px;
+      z-index: 1000;
 
-    padding: 10px 14px;
-    font-size: 16px;
-    font-weight: bold;
+      background: white;
+      color: #333;
+      border: 2px solid #0064FF;
+      border-radius: 6px;
 
-    cursor: pointer;
-}
-    </style>
+      padding: 10px 14px;
+      font-size: 16px;
+      font-weight: bold;
+
+      cursor: pointer;
+    }
+
+  </style>
 </head>
 
 
 <body>
 
-    <!-- This is where the map will appear -->
-    <div id="map"></div>
-    
-<button id="locateButton">📍 Find My Location</button>
+  <!-- This is where the map will appear -->
+  <div id="map"></div>
 
-    <script>
-// MLR Conservation Easements - ArcGIS Feature Service
-const mlrEasements = new ol.layer.Vector({
-  source: new ol.source.Vector({
-    format: new ol.format.GeoJSON(),
-    url: function () {
-      return 'https://services3.arcgis.com/mtA9zsG1MSKLQNza/arcgis/rest/services/MLR_CE_Property_Boundaries_View_3857/FeatureServer/0/query' +
-        '?where=1%3D1' +
-        '&outFields=*' +
-        '&returnGeometry=true' +
-        '&outSR=3857' +
-        '&f=geojson';
-    }
-  }),
-
-  style: new ol.style.Style({
-    stroke: new ol.style.Stroke({
-      color: '#0066ff',
-      width: 2
-    }),
-    fill: new ol.style.Fill({
-      color: 'rgba(0, 102, 255, 0.15)'
-    })
-  })
-});
-
-map.addLayer(mlrEasements);
-        // Create a feature to show the user's location
-const locationFeature = new ol.Feature();
-
-locationFeature.setStyle(
-    new ol.style.Style({
-        image: new ol.style.Circle({
-            radius: 8,
-
-            fill: new ol.style.Fill({
-                color: '#0064FF'
-            }),
-
-            stroke: new ol.style.Stroke({
-                color: 'white',
-                width: 3
-            })
-        })
-    })
-);
+  <!-- Find My Location button -->
+  <button id="locateButton">📍 Find My Location</button>
 
 
-// Put the location feature in its own layer
-const locationSource = new ol.source.Vector({
-    features: [locationFeature]
-});
+  <script>
 
-const locationLayer = new ol.layer.Vector({
-    source: locationSource
-});
-
-map.addLayer(locationLayer);
-       let watchId = null;
-let following = false;
-
-document.getElementById('locateButton').addEventListener('click', function() {
-
-    if (!navigator.geolocation) {
-        alert('Your device does not support location services.');
-        return;
-    }
-
-    // If already following, stop following
-    if (following) {
-
-        navigator.geolocation.clearWatch(watchId);
-
-        following = false;
-        watchId = null;
-
-        this.innerHTML = '📍 Find My Location';
-
-        return;
-    }
-
-    // Start following
-    following = true;
-
-    this.innerHTML = '⏹ Stop Following';
-
-    watchId = navigator.geolocation.watchPosition(
-
-        function(position) {
-
-            const longitude = position.coords.longitude;
-            const latitude = position.coords.latitude;
-
-            const coordinates = ol.proj.fromLonLat([
-                longitude,
-                latitude
-            ]);
-
-            // Move the blue dot
-            locationFeature.setGeometry(
-                new ol.geom.Point(coordinates)
-            );
-
-            // Keep the map centered on the user
-            map.getView().setCenter(coordinates);
-
-            // Only zoom in if currently zoomed farther out
-            if (map.getView().getZoom() < 16) {
-                map.getView().setZoom(16);
-            }
-
-        },
-
-        function(error) {
-
-            console.error('Location error:', error);
-
-            alert(
-                'Unable to track your location. Please make sure location permission is enabled.'
-            );
-
-        },
-
-        {
-            enableHighAccuracy: true,
-            timeout: 10000,
-            maximumAge: 1000
-        }
-
-    );
-
-});
-
-
-    </script>
-
-</body>
-
-</html>
+    // =====================================================
+    //
