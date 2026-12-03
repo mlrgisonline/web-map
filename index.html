@@ -2,229 +2,142 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
+  <meta charset="UTF-8">
 
-    <title>Matt's Web Map</title>
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
 
-    <!-- Load OpenLayers styling -->
-    <link rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/ol@10.7.0/ol.css">
+  <title>Matt's Web Map</title>
 
-    <!-- Load OpenLayers -->
-    <script src="https://cdn.jsdelivr.net/npm/ol@10.7.0/dist/ol.js"></script>
+  <!-- OpenLayers stylesheet -->
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/ol@10.7.0/ol.css"
+  >
 
-    <style>
+  <!-- OpenLayers JavaScript -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/ol@10.7.0/dist/ol.js"
+  ></script>
 
-        html, body {
-            margin: 0;
-            width: 100%;
-            height: 100%;
-        }
-
-        #map {
-            width: 100%;
-            height: 100%;
-        }
-        
-#locateButton {
-    position: absolute;
-    top: 10px;
-    left: 50px;
-    z-index: 1000;
-
-    background: white;
-    color: #333;
-    border: 2px solid #0064FF;
-    border-radius: 6px;
-
-    padding: 10px 14px;
-    font-size: 16px;
-    font-weight: bold;
-
-    cursor: pointer;
-}
-    </style>
-</head>
-
-
-<body>
-
-    <!-- This is where the map will appear -->
-    <div id="map"></div>
-    
-<button id="locateButton">📍 Find My Location</button>
-
-    <script>
-// MLR Conservation Easements
-const easementSource = new ol.source.Vector({
-    format: new ol.format.GeoJSON(),
-
-    url: function(extent) {
-        return 'https://dservices3.arcgis.com/mtA9zsG1MSKLQNza/arcgis/services/MLR_Conservation_Easements_View_WFS/WFSServer?' +
-            'service=WFS&' +
-            'version=2.0.0&' +
-            'request=GetFeature&' +
-            'typeNames=MLR_Conservation_Easements_View_WFS:MLR_CE_Property_Boundaries&' +
-            'outputFormat=GEOJSON&' +
-            'srsName=EPSG:3857&' +
-            'bbox=' + extent.join(',') + ',EPSG:3857';
-    },
-
-    strategy: ol.loadingstrategy.bbox
-});
-
-
-// How the conservation easements will look
-const easementLayer = new ol.layer.Vector({
-    source: easementSource,
-
-    style: new ol.style.Style({
-
-        fill: new ol.style.Fill({
-            color: 'rgba(0, 100, 255, 0.25)'
-        }),
-
-        stroke: new ol.style.Stroke({
-            color: '#0000ff',
-            width: 2
-        })
-
-    })
-});
-        const map = new ol.Map({
-
-            target: 'map',
-
-            layers: [
-
-                new ol.layer.Tile({
-                    source: new ol.source.OSM()
-                }),
-easementLayer
-            ],
-
-            view: new ol.View({
-
-                center: ol.proj.fromLonLat([
-                    -110.5,
-                    46.8
-                ]),
-
-                zoom: 6
-
-            })
-
-        });
-
-        // Create a feature to show the user's location
-const locationFeature = new ol.Feature();
-
-locationFeature.setStyle(
-    new ol.style.Style({
-        image: new ol.style.Circle({
-            radius: 8,
-
-            fill: new ol.style.Fill({
-                color: '#0064FF'
-            }),
-
-            stroke: new ol.style.Stroke({
-                color: 'white',
-                width: 3
-            })
-        })
-    })
-);
-
-
-// Put the location feature in its own layer
-const locationSource = new ol.source.Vector({
-    features: [locationFeature]
-});
-
-const locationLayer = new ol.layer.Vector({
-    source: locationSource
-});
-
-map.addLayer(locationLayer);
-       let watchId = null;
-let following = false;
-
-document.getElementById('locateButton').addEventListener('click', function() {
-
-    if (!navigator.geolocation) {
-        alert('Your device does not support location services.');
-        return;
+  <style>
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: Arial, sans-serif;
     }
 
-    // If already following, stop following
-    if (following) {
-
-        navigator.geolocation.clearWatch(watchId);
-
-        following = false;
-        watchId = null;
-
-        this.innerHTML = '📍 Find My Location';
-
-        return;
+    #map {
+      width: 100%;
+      height: 100%;
     }
 
-    // Start following
-    following = true;
+    /* Find My Location button */
 
-    this.innerHTML = '⏹ Stop Following';
+    #locateButton {
+      position: absolute;
+      top: 10px;
+      left: 50px;
+      z-index: 1000;
 
-    watchId = navigator.geolocation.watchPosition(
+      background: white;
+      color: #333;
 
-        function(position) {
+      border: 2px solid #0064ff;
+      border-radius: 6px;
 
-            const longitude = position.coords.longitude;
-            const latitude = position.coords.latitude;
+      padding: 10px 14px;
 
-            const coordinates = ol.proj.fromLonLat([
-                longitude,
-                latitude
-            ]);
+      font-size: 16px;
+      font-weight: bold;
 
-            // Move the blue dot
-            locationFeature.setGeometry(
-                new ol.geom.Point(coordinates)
-            );
+      cursor: pointer;
 
-            // Keep the map centered on the user
-            map.getView().setCenter(coordinates);
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35);
+    }
 
-            // Only zoom in if currently zoomed farther out
-            if (map.getView().getZoom() < 16) {
-                map.getView().setZoom(16);
-            }
+    #locateButton:hover {
+      background: #f2f2f2;
+    }
 
-        },
+    /* CE search */
 
-        function(error) {
+    #ceSearch {
+      position: absolute;
+      top: 65px;
+      left: 10px;
+      z-index: 1000;
 
-            console.error('Location error:', error);
+      padding: 8px;
 
-            alert(
-                'Unable to track your location. Please make sure location permission is enabled.'
-            );
+      background: white;
 
-        },
+      border-radius: 6px;
 
-        {
-            enableHighAccuracy: true,
-            timeout: 10000,
-            maximumAge: 1000
-        }
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
+    }
 
-    );
+    #ceSearchControls {
+      display: flex;
+      gap: 5px;
+    }
 
-});
+    #ceSearchInput {
+      box-sizing: border-box;
+      width: 120px;
 
+      padding: 7px;
 
-    </script>
+      border: 1px solid #888;
+      border-radius: 4px;
 
-</body>
+      font-size: 14px;
+    }
 
-</html>
+    #ceSearchButton {
+      padding: 7px 10px;
+
+      background: #0066cc;
+      color: white;
+
+      border: none;
+      border-radius: 4px;
+
+      font-size: 14px;
+
+      cursor: pointer;
+    }
+
+    #ceSearchButton:hover {
+      background: #004f9e;
+    }
+
+    #ceSearchButton:disabled {
+      background: #777;
+      cursor: wait;
+    }
+
+    #ceSearchMessage {
+      min-height: 15px;
+      max-width: 200px;
+
+      margin-top: 5px;
+
+      font-size: 12px;
+      color: #333;
+    }
+
+    /* Basemap and layer selector */
+
+    #layerControl {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 1000;
+
+      padding: 12px
