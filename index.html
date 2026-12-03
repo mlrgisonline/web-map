@@ -505,34 +505,19 @@
 
       .then(function() {
 
-        hybridStatus.textContent =
-          'Hybrid reference ready';
+  console.log(
+    'Esri Hybrid Reference style loaded.'
+  );
 
-        hybridStatus.style.color =
-          '#267326';
-
-
-        console.log(
-          'Esri Hybrid Reference style loaded.'
-        );
-
-      })
-
+})
       .catch(function(error) {
 
-        hybridStatus.textContent =
-          'Hybrid labels failed to load';
+  console.error(
+    'Hybrid Reference Layer failed to load:',
+    error
+  );
 
-        hybridStatus.style.color =
-          '#B00020';
-
-
-        console.error(
-          'Hybrid Reference Layer failed to load:',
-          error
-        );
-
-      });
+});
 
 
     // =====================================================
