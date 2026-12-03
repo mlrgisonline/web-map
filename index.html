@@ -85,6 +85,83 @@
   border-top: 1px solid #ccc;
   margin: 8px 0;
 }
+    .ol-popup {
+  position: absolute;
+  background-color: white;
+
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+
+  padding: 15px;
+
+  border-radius: 8px;
+
+  border: 1px solid #cccccc;
+
+  min-width: 260px;
+  max-width: 350px;
+
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+
+  transform: translate(-50%, calc(-100% - 12px));
+}
+
+
+/* Little pointer underneath popup */
+.ol-popup::after {
+  content: "";
+
+  position: absolute;
+
+  bottom: -10px;
+  left: 50%;
+
+  margin-left: -10px;
+
+  border-width: 10px 10px 0;
+  border-style: solid;
+
+  border-color: white transparent transparent transparent;
+}
+
+
+.popup-closer {
+  position: absolute;
+
+  top: 5px;
+  right: 7px;
+
+  border: none;
+  background: transparent;
+
+  font-size: 22px;
+
+  cursor: pointer;
+
+  color: #666;
+}
+
+
+.popup-title {
+  color: #0066CC;
+
+  font-size: 17px;
+  font-weight: bold;
+
+  margin-bottom: 10px;
+
+  padding-right: 20px;
+}
+
+
+.popup-row {
+  margin-bottom: 5px;
+}
+
+
+.popup-label {
+  font-weight: bold;
+}
   </style>
 
 </head>
@@ -94,7 +171,15 @@
 
   <!-- Map -->
   <div id="map"></div>
+<div id="popup" class="ol-popup">
 
+  <button id="popupCloser" class="popup-closer" type="button">
+    ×
+  </button>
+
+  <div id="popupContent"></div>
+
+</div>
   <div id="layerControl">
 
   <strong>Basemap</strong><br>
@@ -324,5 +409,33 @@ document
     })
 
   });
+    // =====================================================
+// MLR ATTRIBUTE POPUP
+// =====================================================
+
+const popupElement =
+  document.getElementById('popup');
+
+const popupContent =
+  document.getElementById('popupContent');
+
+const popupCloser =
+  document.getElementById('popupCloser');
+
+
+const popupOverlay = new ol.Overlay({
+
+  element: popupElement,
+
+  autoPan: {
+    animation: {
+      duration: 250
+    }
+  }
+
+});
+
+
+map.addOverlay(popupOverlay);
 
 </script>
