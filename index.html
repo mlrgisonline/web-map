@@ -375,6 +375,38 @@
 
 
  // =====================================================
+ // SELECTED EASEMENT HIGHLIGHT
+ // =====================================================
+
+ const highlightSource = new ol.source.Vector();
+
+
+ const highlightLayer = new ol.layer.Vector({
+
+ source: highlightSource,
+
+ style: new ol.style.Style({
+
+ stroke: new ol.style.Stroke({
+ color: '#00FFFF',
+ width: 4
+ }),
+
+ fill: new ol.style.Fill({
+ color: 'rgba(0, 255, 255, 0.25)'
+ })
+
+ })
+
+ });
+
+
+ // Keep cyan highlight above normal easements
+ highlightLayer.setZIndex(50);
+
+
+
+ // =====================================================
  // CREATE MAP
  // =====================================================
 
@@ -388,7 +420,9 @@
 
  aerialLayer,
 
- mlrLayer
+ mlrLayer,
+
+ highlightLayer
 
  ],
 
@@ -498,6 +532,7 @@
  });
 
 
+ // Keep location dot above everything
  locationLayer.setZIndex(100);
 
 
@@ -717,10 +752,14 @@
  function(event) {
 
 
- // Close an existing popup first
+ // Close existing popup
  popupOverlay.setPosition(
  undefined
  );
+
+
+ // Remove any previous cyan selection
+ highlightSource.clear();
 
 
  const clickedFeature =
@@ -731,7 +770,7 @@
  function(feature, layer) {
 
 
- // Only respond to features from the MLR layer
+ // Only select actual MLR easements
  if (
  layer === mlrLayer
  ) {
@@ -744,7 +783,7 @@
 
  {
 
- // Makes tapping polygons easier on mobile
+ // Makes tapping easements easier on mobile
  hitTolerance: 5
 
  }
@@ -752,13 +791,30 @@
  );
 
 
- // Nothing clicked
+ // Empty map space was clicked
  if (!clickedFeature) {
 
  return;
 
  }
 
+
+ // =====================================================
+ // HIGHLIGHT SELECTED EASEMENT
+ // =====================================================
+
+ const highlightedFeature =
+ clickedFeature.clone();
+
+
+ highlightSource.addFeature(
+ highlightedFeature
+ );
+
+
+ // =====================================================
+ // SHOW ATTRIBUTE POPUP
+ // =====================================================
 
  showEasementPopup(
 
@@ -775,16 +831,22 @@
 
 
  // =====================================================
- // CLOSE POPUP
+ // CLOSE POPUP AND CLEAR HIGHLIGHT
  // =====================================================
 
  popupCloser.addEventListener(
  'click',
  function() {
 
+
+ // Close popup
  popupOverlay.setPosition(
  undefined
  );
+
+
+ // Remove cyan selection
+ highlightSource.clear();
 
  }
  );
