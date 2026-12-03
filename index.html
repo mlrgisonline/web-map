@@ -2,376 +2,553 @@
 <html lang="en">
 
 <head>
+
   <meta charset="UTF-8">
 
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  >
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
 
   <title>Matt's Web Map</title>
 
-  <link
-    rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/ol@10.7.0/ol.css"
-  >
+  <!-- OpenLayers CSS -->
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/ol@10.7.0/ol.css">
 
+  <!-- OpenLayers JavaScript -->
   <script src="https://cdn.jsdelivr.net/npm/ol@10.7.0/dist/ol.js"></script>
 
   <style>
+
     html,
     body {
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100%;
-      overflow: hidden;
-      font-family: Arial, sans-serif;
     }
 
     #map {
-      position: absolute;
-      inset: 0;
       width: 100%;
-      height: 100%;
-      background: #d9e3ea;
+      height: 100vh;
     }
 
+    /* Find My Location button */
     #locateButton {
       position: absolute;
       top: 10px;
       left: 50px;
       z-index: 1000;
 
-      padding: 9px 12px;
-
       background: white;
-      color: #222;
-
-      border: 2px solid #0064ff;
-      border-radius: 6px;
-
-      font-size: 14px;
-      font-weight: bold;
-
-      cursor: pointer;
-
-      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
-    }
-
-    #ceSearch {
-      position: absolute;
-      top: 60px;
-      left: 10px;
-      z-index: 1000;
-
-      padding: 8px;
-
-      background: white;
-
-      border-radius: 6px;
-
-      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
-    }
-
-    #ceSearchRow {
-      display: flex;
-      gap: 5px;
-    }
-
-    #ceSearchInput {
-      box-sizing: border-box;
-      width: 115px;
-
-      padding: 7px;
-
-      border: 1px solid #888;
-      border-radius: 4px;
-
-      font-size: 14px;
-    }
-
-    #ceSearchButton {
-      padding: 7px 10px;
-
-      background: #0066cc;
-      color: white;
-
-      border: none;
-      border-radius: 4px;
-
-      font-size: 14px;
-
-      cursor: pointer;
-    }
-
-    #ceSearchButton:disabled {
-      background: #777;
-      cursor: wait;
-    }
-
-    #ceSearchMessage {
-      min-height: 15px;
-      max-width: 190px;
-
-      margin-top: 5px;
-
-      font-size: 12px;
       color: #333;
-    }
 
-    #layerControl {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      z-index: 1000;
-
-      padding: 11px 13px;
-
-      background: white;
-
+      border: 2px solid #0064FF;
       border-radius: 6px;
 
-      font-size: 14px;
+      padding: 10px 14px;
 
-      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
-    }
-
-    #layerControl label {
-      display: block;
-
-      margin-top: 4px;
+      font-size: 16px;
+      font-weight: bold;
 
       cursor: pointer;
+
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
     }
 
-    #layerControl hr {
-      margin: 8px 0;
-
-      border: 0;
-      border-top: 1px solid #ccc;
+    #locateButton:hover {
+      background: #f2f2f2;
     }
+#layerControl {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1000;
 
+  background: white;
+  padding: 12px 15px;
+
+  border-radius: 6px;
+
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
+}
+
+#layerControl label {
+  cursor: pointer;
+  line-height: 1.8;
+}
+
+#layerControl hr {
+  border: none;
+  border-top: 1px solid #ccc;
+  margin: 8px 0;
+}
     .ol-popup {
-      position: absolute;
+  position: absolute;
+  background-color: white;
 
-      box-sizing: border-box;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
 
-      min-width: 250px;
-      max-width: 340px;
+  padding: 15px;
 
-      padding: 15px;
+  border-radius: 8px;
 
-      background: white;
+  border: 1px solid #cccccc;
 
-      border: 1px solid #bbb;
-      border-radius: 8px;
+  min-width: 260px;
+  max-width: 350px;
 
-      font-size: 14px;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
 
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  transform: translate(-50%, calc(-100% - 12px));
+}
 
-      transform: translate(-50%, calc(-100% - 14px));
-    }
 
-    .ol-popup::after {
-      content: "";
+/* Little pointer underneath popup */
+.ol-popup::after {
+  content: "";
 
-      position: absolute;
-      left: 50%;
-      bottom: -10px;
+  position: absolute;
 
-      margin-left: -10px;
+  bottom: -10px;
+  left: 50%;
 
-      border-width: 10px 10px 0;
-      border-style: solid;
-      border-color: white transparent transparent transparent;
-    }
+  margin-left: -10px;
 
-    #popupCloser {
-      position: absolute;
-      top: 4px;
-      right: 6px;
+  border-width: 10px 10px 0;
+  border-style: solid;
 
-      padding: 0;
+  border-color: white transparent transparent transparent;
+}
 
-      background: transparent;
-      color: #555;
 
-      border: none;
+.popup-closer {
+  position: absolute;
 
-      font-size: 22px;
-      line-height: 22px;
+  top: 5px;
+  right: 7px;
 
-      cursor: pointer;
-    }
+  border: none;
+  background: transparent;
 
-    .popup-title {
-      margin-bottom: 10px;
-      padding-right: 20px;
+  font-size: 22px;
 
-      color: #0066cc;
+  cursor: pointer;
 
-      font-size: 17px;
-      font-weight: bold;
-    }
+  color: #666;
+}
 
-    .popup-row {
-      margin-bottom: 6px;
-    }
 
-    .popup-label {
-      font-weight: bold;
-    }
+.popup-title {
+  color: #0066CC;
 
-    @media (max-width: 600px) {
-      #locateButton {
-        left: 45px;
+  font-size: 17px;
+  font-weight: bold;
 
-        font-size: 13px;
-      }
+  margin-bottom: 10px;
 
-      #layerControl {
-        top: 110px;
-        right: 8px;
+  padding-right: 20px;
+}
 
-        max-width: 155px;
 
-        font-size: 12px;
-      }
+.popup-row {
+  margin-bottom: 5px;
+}
 
-      .ol-popup {
-        min-width: 220px;
-        max-width: 280px;
-      }
-    }
+
+.popup-label {
+  font-weight: bold;
+}
   </style>
+
 </head>
+
 
 <body>
 
+  <!-- Map -->
   <div id="map"></div>
+<div id="popup" class="ol-popup">
 
-  <button
-    id="locateButton"
-    type="button"
-  >
-    Find My Location
+  <button id="popupCloser" class="popup-closer" type="button">
+    ×
   </button>
 
-  <div id="ceSearch">
-    <div id="ceSearchRow">
-      <input
-        id="ceSearchInput"
-        type="text"
-        placeholder="Enter CE #"
-        aria-label="Enter CE number"
-        autocomplete="off"
-      >
+  <div id="popupContent"></div>
 
-      <button
-        id="ceSearchButton"
-        type="button"
-      >
-        Search
-      </button>
-    </div>
-
-    <div
-      id="ceSearchMessage"
-      aria-live="polite"
-    ></div>
-  </div>
-
+</div>
   <div id="layerControl">
-    <strong>Basemap</strong>
 
-    <label>
-      <input
-        type="radio"
-        name="basemap"
-        value="streets"
-        checked
-      >
-      Streets
-    </label>
+  <strong>Basemap</strong><br>
 
-    <label>
-      <input
-        type="radio"
-        name="basemap"
-        value="aerial"
-      >
-      Aerial
-    </label>
+  <label>
+    <input type="radio" name="basemap" value="streets" checked>
+    Streets
+  </label><br>
 
-    <hr>
+  <label>
+    <input type="radio" name="basemap" value="aerial">
+    Aerial
+  </label>
 
-    <strong>Layers</strong>
+  <hr>
 
-    <label>
-      <input
-        type="checkbox"
-        id="mlrToggle"
-        checked
-      >
-      MLR Easements
-    </label>
-  </div>
+  <strong>Layers</strong><br>
 
-  <div
-    id="popup"
-    class="ol-popup"
-  >
-    <button
-      id="popupCloser"
-      type="button"
-      aria-label="Close popup"
-    >
-      ×
-    </button>
+  <label>
+    <input type="checkbox" id="mlrToggle" checked>
+    MLR Conservation Easements
+  </label>
 
-    <div id="popupContent"></div>
-  </div>
+</div>
+
+  <!-- Location button -->
+  <button id="locateButton" type="button">
+    📍 Find My Location
+  </button>
+
 
   <script>
-    var SERVICE_URL =
-      "https://services3.arcgis.com/mtA9zsG1MSKLQNza/arcgis/rest/services/MLR_CE_Property_Boundaries_View_3857/FeatureServer/0/query";
+// =====================================================
+// BASEMAP SELECTION
+// =====================================================
 
-    var geojsonFormat = new ol.format.GeoJSON();
+document
+  .querySelectorAll('input[name="basemap"]')
+  .forEach(function(radio) {
 
-    /*
-     * BASEMAPS
-     */
+    radio.addEventListener('change', function() {
 
-    var streetsLayer = new ol.layer.Tile({
-      source: new ol.source.OSM(),
-      visible: true
+      if (this.value === 'streets') {
+
+        osmLayer.setVisible(true);
+        aerialLayer.setVisible(false);
+
+      }
+
+      if (this.value === 'aerial') {
+
+        osmLayer.setVisible(false);
+        aerialLayer.setVisible(true);
+
+      }
+
     });
 
-    var aerialLayer = new ol.layer.Tile({
-      source: new ol.source.XYZ({
-        url:
-          "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+  });
 
-        attributions:
-          "Tiles © Esri"
+
+// =====================================================
+// MLR LAYER VISIBILITY
+// =====================================================
+
+document
+  .getElementById('mlrToggle')
+  .addEventListener('change', function() {
+
+    mlrLayer.setVisible(this.checked);
+
+  });
+  // =====================================================
+  // BASEMAP
+  // =====================================================
+
+  const osmLayer = new ol.layer.Tile({
+    source: new ol.source.OSM()
+  });
+    const aerialLayer = new ol.layer.Tile({
+
+  source: new ol.source.XYZ({
+
+    url:
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+
+    attributions:
+      'Tiles © Esri'
+
+  }),
+
+  visible: false
+
+});
+
+
+  // =====================================================
+  // MLR CONSERVATION EASEMENTS
+  // Load only features inside the current map extent
+  // =====================================================
+
+  const geojsonFormat = new ol.format.GeoJSON();
+
+
+  const mlrSource = new ol.source.Vector({
+
+    strategy: ol.loadingstrategy.bbox,
+
+    loader: function(extent, resolution, projection) {
+
+      const geometry = extent.join(',');
+
+      const url =
+        'https://services3.arcgis.com/mtA9zsG1MSKLQNza/arcgis/rest/services/MLR_CE_Property_Boundaries_View_3857/FeatureServer/0/query' +
+        '?where=1%3D1' +
+        '&geometry=' + encodeURIComponent(geometry) +
+        '&geometryType=esriGeometryEnvelope' +
+        '&inSR=3857' +
+        '&spatialRel=esriSpatialRelIntersects' +
+        '&outFields=*' +
+        '&returnGeometry=true' +
+        '&outSR=3857' +
+        '&f=geojson';
+
+
+      fetch(url)
+
+        .then(function(response) {
+
+          if (!response.ok) {
+            throw new Error(
+              'MLR request failed: ' + response.status
+            );
+          }
+
+          return response.json();
+
+        })
+
+        .then(function(data) {
+
+          console.log(
+            'MLR features returned:',
+            data.features ? data.features.length : 0
+          );
+
+
+          const features =
+            geojsonFormat.readFeatures(data, {
+
+              dataProjection: 'EPSG:3857',
+
+              featureProjection: 'EPSG:3857'
+
+            });
+
+
+          mlrSource.addFeatures(features);
+
+        })
+
+        .catch(function(error) {
+
+          console.error(
+            'MLR layer error:',
+            error
+          );
+
+          mlrSource.removeLoadedExtent(extent);
+
+        });
+
+    }
+
+  });
+
+
+
+  // =====================================================
+  // MLR LAYER STYLE
+  // =====================================================
+
+  const mlrLayer = new ol.layer.Vector({
+
+    source: mlrSource,
+
+    style: new ol.style.Style({
+
+      stroke: new ol.style.Stroke({
+        color: '#0066FF',
+        color: '#0000FF',
+        width: 2
       }),
 
-      visible: false
-    });
+      fill: new ol.style.Fill({
+        color: 'rgba(0, 102, 255, 0.15)'
+        color: 'rgba(0, 0, 255, 0.15)'
+      })
 
-    /*
-     * MLR BBOX LOADER
-     *
-     * This is the same basic loader pattern that worked.
-     */
+    })
 
-    var mlrSource = new ol.source.Vector({
-      strategy: ol.loadingstrategy.bbox,
+  });
 
-      loader: function (extent) {
-        var geometry = extent.join(",");
 
-        var url =
-          SERVICE_URL 
+
+  // =====================================================
+  // CREATE MAP
+  // =====================================================
+
+  const map = new ol.Map({
+
+    target: 'map',
+
+    layers: [
+  osmLayer,
+  aerialLayer,
+  mlrLayer
+],
+
+    view: new ol.View({
+
+      center: ol.proj.fromLonLat([
+        -112.04,
+        46.59
+      ]),
+
+      zoom: 7
+
+    })
+
+  });
+    // =====================================================
+// MLR ATTRIBUTE POPUP
+// =====================================================
+
+const popupElement =
+  document.getElementById('popup');
+
+const popupContent =
+  document.getElementById('popupContent');
+
+const popupCloser =
+  document.getElementById('popupCloser');
+
+
+const popupOverlay = new ol.Overlay({
+
+  element: popupElement,
+
+  autoPan: {
+    animation: {
+      duration: 250
+    }
+  }
+
+});
+
+
+map.addOverlay(popupOverlay);
+    // =====================================================
+// CLICK MLR EASEMENT
+// =====================================================
+
+map.on('singleclick', function(event) {
+
+  // Close any existing popup
+  popupOverlay.setPosition(undefined);
+
+
+  const feature = map.forEachFeatureAtPixel(
+
+    event.pixel,
+
+    function(feature, layer) {
+
+      // Only return features from the MLR layer
+      if (layer === mlrLayer) {
+        return feature;
+      }
+
+    }
+
+  );
+
+
+  // Nothing clicked
+  if (!feature) {
+    return;
+  }
+
+
+  // Get attributes
+  const ceNumber =
+    feature.get('CE_NUM_ALL') ?? 'Not available';
+
+  const county =
+    feature.get('COUNTY') ?? 'Not available';
+
+  const acres =
+    feature.get('TTL_DB_AC') ?? 'Not available';
+
+  const year =
+    feature.get('YEAR_REC') ?? 'Not available';
+
+  const watershed =
+    feature.get('WATERSHED') ?? 'Not available';
+
+  const ecosystem =
+    feature.get('ECOSYSTEM') ?? 'Not available';
+
+  const recordingInfo =
+    feature.get('REC_INFO') ?? 'Not available';
+
+
+  // Build popup contents
+  popupContent.innerHTML =
+
+    '<div class="popup-title">' +
+      'MLR CE #' + ceNumber +
+    '</div>' +
+
+    '<div class="popup-row">' +
+      '<span class="popup-label">County:</span> ' +
+      county +
+    '</div>' +
+
+    '<div class="popup-row">' +
+      '<span class="popup-label">Acres:</span> ' +
+      acres +
+    '</div>' +
+
+    '<div class="popup-row">' +
+      '<span class="popup-label">Year Recorded:</span> ' +
+      year +
+    '</div>' +
+
+    '<div class="popup-row">' +
+      '<span class="popup-label">Watershed:</span> ' +
+      watershed +
+    '</div>' +
+
+    '<div class="popup-row">' +
+      '<span class="popup-label">Ecosystem:</span> ' +
+      ecosystem +
+    '</div>' +
+
+    '<div class="popup-row">' +
+      '<span class="popup-label">Recording Information:</span><br>' +
+      recordingInfo +
+    '</div>';
+
+
+  // Display popup at click location
+  popupOverlay.setPosition(
+    event.coordinate
+  );
+
+});
+    // =====================================================
+// CLOSE POPUP
+// =====================================================
+
+popupCloser.addEventListener(
+  'click',
+  function() {
+
+    popupOverlay.setPosition(undefined);
+
+  }
+);
+
+</script>
