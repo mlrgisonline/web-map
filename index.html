@@ -127,7 +127,46 @@
 
 
   <script>
+// =====================================================
+// BASEMAP SELECTION
+// =====================================================
 
+document
+  .querySelectorAll('input[name="basemap"]')
+  .forEach(function(radio) {
+
+    radio.addEventListener('change', function() {
+
+      if (this.value === 'streets') {
+
+        osmLayer.setVisible(true);
+        aerialLayer.setVisible(false);
+
+      }
+
+      if (this.value === 'aerial') {
+
+        osmLayer.setVisible(false);
+        aerialLayer.setVisible(true);
+
+      }
+
+    });
+
+  });
+
+
+// =====================================================
+// MLR LAYER VISIBILITY
+// =====================================================
+
+document
+  .getElementById('mlrToggle')
+  .addEventListener('change', function() {
+
+    mlrLayer.setVisible(this.checked);
+
+  });
   // =====================================================
   // BASEMAP
   // =====================================================
@@ -135,6 +174,21 @@
   const osmLayer = new ol.layer.Tile({
     source: new ol.source.OSM()
   });
+    const aerialLayer = new ol.layer.Tile({
+
+  source: new ol.source.XYZ({
+
+    url:
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+
+    attributions:
+      'Tiles © Esri'
+
+  }),
+
+  visible: false
+
+});
 
 
   // =====================================================
@@ -253,9 +307,10 @@
     target: 'map',
 
     layers: [
-      osmLayer,
-      mlrLayer
-    ],
+  osmLayer,
+  aerialLayer,
+  mlrLayer
+],
 
     view: new ol.View({
 
