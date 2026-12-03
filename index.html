@@ -5,14 +5,18 @@
 
   <meta charset="UTF-8">
 
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1.0">
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
 
   <title>Matt's Web Map</title>
 
   <!-- OpenLayers CSS -->
-  <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/ol@10.7.0/ol.css">
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/ol@10.7.0/ol.css"
+  >
 
   <!-- OpenLayers JavaScript -->
   <script src="https://cdn.jsdelivr.net/npm/ol@10.7.0/dist/ol.js"></script>
@@ -34,9 +38,7 @@
     }
 
 
-    /* ==================================================
-       FIND MY LOCATION BUTTON
-       ================================================== */
+    /* LOCATION BUTTON */
 
     #locateButton {
       position: absolute;
@@ -47,27 +49,77 @@
       background: white;
       color: #333;
 
-      border: 2px solid #0064FF;
+      border: 2px solid #0064ff;
       border-radius: 6px;
 
       padding: 10px 14px;
 
-      font-size: 16px;
+      font-size: 15px;
       font-weight: bold;
 
       cursor: pointer;
 
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-    }
-
-    #locateButton:hover {
-      background: #f2f2f2;
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
     }
 
 
-    /* ==================================================
-       LAYER CONTROL
-       ================================================== */
+    /* CE SEARCH */
+
+    #ceSearch {
+      position: absolute;
+      top: 65px;
+      left: 10px;
+      z-index: 1000;
+
+      background: white;
+
+      padding: 8px;
+
+      border-radius: 6px;
+
+      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
+    }
+
+    #ceSearchInput {
+      width: 110px;
+
+      padding: 7px;
+
+      border: 1px solid #aaa;
+      border-radius: 4px;
+
+      font-size: 14px;
+    }
+
+    #ceSearchButton {
+      padding: 8px 10px;
+
+      background: #0066cc;
+      color: white;
+
+      border: none;
+      border-radius: 4px;
+
+      cursor: pointer;
+    }
+
+    #ceSearchButton:disabled {
+      background: #888;
+      cursor: wait;
+    }
+
+    #ceSearchMessage {
+      margin-top: 5px;
+
+      min-height: 15px;
+      max-width: 190px;
+
+      font-size: 12px;
+      color: #333;
+    }
+
+
+    /* LAYER CONTROL */
 
     #layerControl {
       position: absolute;
@@ -76,6 +128,7 @@
       z-index: 1000;
 
       background: white;
+
       padding: 12px 15px;
 
       border-radius: 6px;
@@ -93,95 +146,27 @@
     #layerControl hr {
       border: none;
       border-top: 1px solid #ccc;
+
       margin: 8px 0;
     }
 
 
-    /* ==================================================
-       CE SEARCH
-       ================================================== */
-
-    #ceSearch {
-      position: absolute;
-      top: 60px;
-      left: 10px;
-      z-index: 1000;
-
-      background: white;
-      padding: 8px;
-
-      border-radius: 6px;
-
-      box-shadow: 0 1px 5px rgba(0, 0, 0, 0.4);
-    }
-
-    #ceSearchInput {
-      width: 110px;
-      padding: 7px;
-
-      border: 1px solid #aaa;
-      border-radius: 4px;
-
-      font-size: 14px;
-    }
-
-    #ceSearchButton {
-      padding: 7px 10px;
-
-      background: #0066CC;
-      color: white;
-
-      border: none;
-      border-radius: 4px;
-
-      cursor: pointer;
-    }
-
-    #ceSearchButton:hover {
-      background: #004f9e;
-    }
-
-    #ceSearchButton:disabled {
-      background: #888;
-      cursor: wait;
-    }
-
-    #ceSearchMessage {
-      margin-top: 5px;
-
-      min-height: 15px;
-
-      font-size: 12px;
-      color: #444;
-    }
-
-    #ceSearchMessage.search-error {
-      color: #CC0000;
-    }
-
-    #ceSearchMessage.search-success {
-      color: #006600;
-    }
-
-
-    /* ==================================================
-       ATTRIBUTE POPUP
-       ================================================== */
+    /* POPUP */
 
     .ol-popup {
       position: absolute;
 
       background-color: white;
 
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
-
       padding: 15px;
 
       border: 1px solid #ccc;
       border-radius: 8px;
 
-      min-width: 260px;
-      max-width: 350px;
+      min-width: 250px;
+      max-width: 340px;
+
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
 
       font-size: 14px;
 
@@ -207,28 +192,27 @@
     .popup-closer {
       position: absolute;
 
-      top: 5px;
-      right: 7px;
+      top: 4px;
+      right: 6px;
 
-      border: none;
       background: transparent;
+      border: none;
+
+      color: #555;
 
       font-size: 22px;
 
       cursor: pointer;
-
-      color: #666;
     }
 
     .popup-title {
-      color: #0066CC;
+      margin-bottom: 10px;
+      padding-right: 20px;
+
+      color: #0066cc;
 
       font-size: 17px;
       font-weight: bold;
-
-      margin-bottom: 10px;
-
-      padding-right: 20px;
     }
 
     .popup-row {
@@ -240,21 +224,29 @@
     }
 
 
-    /* Small-screen adjustments */
+    /* MOBILE ADJUSTMENTS */
 
     @media (max-width: 600px) {
 
-      #layerControl {
-        top: 115px;
-        right: 10px;
+      #locateButton {
+        left: 45px;
+
+        padding: 8px 10px;
+
+        font-size: 13px;
       }
 
-      #ceSearch {
-        top: 60px;
+      #layerControl {
+        top: 115px;
+        right: 8px;
+
+        padding: 10px;
+
+        font-size: 12px;
       }
 
       .ol-popup {
-        min-width: 220px;
+        min-width: 210px;
         max-width: 280px;
       }
 
@@ -267,11 +259,13 @@
 
 <body>
 
-  <!-- Map -->
+  <!-- MAP -->
+
   <div id="map"></div>
 
 
-  <!-- CE search -->
+  <!-- CE SEARCH -->
+
   <div id="ceSearch">
 
     <input
@@ -282,17 +276,27 @@
       autocomplete="off"
     >
 
-    <button id="ceSearchButton" type="button">
+    <button
+      id="ceSearchButton"
+      type="button"
+    >
       Search
     </button>
 
-    <div id="ceSearchMessage" aria-live="polite"></div>
+    <div
+      id="ceSearchMessage"
+      aria-live="polite"
+    ></div>
 
   </div>
 
 
-  <!-- Attribute popup -->
-  <div id="popup" class="ol-popup">
+  <!-- ATTRIBUTE POPUP -->
+
+  <div
+    id="popup"
+    class="ol-popup"
+  >
 
     <button
       id="popupCloser"
@@ -308,123 +312,60 @@
   </div>
 
 
-  <!-- Layer control -->
+  <!-- LAYER CONTROL -->
+
   <div id="layerControl">
 
-    <strong>Basemap</strong><br>
+    <strong>Basemap</strong>
+
+    <br>
 
     <label>
+
       <input
         type="radio"
         name="basemap"
         value="streets"
         checked
       >
+
       Streets
+
     </label>
 
     <br>
 
     <label>
+
       <input
         type="radio"
         name="basemap"
         value="aerial"
       >
+
       Aerial
+
     </label>
 
     <hr>
 
-    <strong>Layers</strong><br>
+    <strong>Layers</strong>
+
+    <br>
 
     <label>
+
       <input
         type="checkbox"
         id="mlrToggle"
         checked
       >
+
       MLR Conservation Easements
+
     </label>
 
   </div>
 
 
-  <!-- Location button -->
-  <button id="locateButton" type="button">
-    📍 Find My Location
-  </button>
-
-
-  <script>
-
-    // =====================================================
-    // CONSTANTS
-    // =====================================================
-
-    const MLR_QUERY_URL =
-      'https://services3.arcgis.com/mtA9zsG1MSKLQNza/arcgis/rest/services/MLR_CE_Property_Boundaries_View_3857/FeatureServer/0/query';
-
-    const geojsonFormat =
-      new ol.format.GeoJSON();
-
-
-    // =====================================================
-    // BASEMAPS
-    // =====================================================
-
-    const osmLayer =
-      new ol.layer.Tile({
-
-        source: new ol.source.OSM(),
-
-        visible: true
-
-      });
-
-
-    const aerialLayer =
-      new ol.layer.Tile({
-
-        source: new ol.source.XYZ({
-
-          url:
-            'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-
-          attributions:
-            'Tiles © Esri'
-
-        }),
-
-        visible: false
-
-      });
-
-
-    // =====================================================
-    // MLR CONSERVATION EASEMENT SOURCE
-    // Uses bbox loading to avoid loading everything at once
-    // =====================================================
-
-    const mlrSource =
-      new ol.source.Vector({
-
-        strategy:
-          ol.loadingstrategy.bbox,
-
-        loader:
-          function (extent) {
-
-            const geometry =
-              extent.join(',');
-
-
-            const url =
-              MLR_QUERY_URL +
-
-              '?where=1%3D1' +
-
-              '&geometry=' +
-              encodeURIComponent(geometry) +
-
-              '&geometryType=
+  <!-- 
