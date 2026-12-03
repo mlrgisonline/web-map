@@ -3,220 +3,366 @@
 
 <head>
 
-  <meta charset="UTF-8">
+ <meta charset="UTF-8">
 
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1.0">
+ <meta name="viewport"
+ content="width=device-width, initial-scale=1.0">
 
-  <title>Matt's Web Map</title>
+ <title>Matt's Web Map</title>
 
-  <!-- OpenLayers CSS -->
-  <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/ol@10.7.0/ol.css">
+ <!-- OpenLayers CSS -->
+ <link rel="stylesheet"
+ href="https://cdn.jsdelivr.net/npm/ol@10.7.0/ol.css">
 
-  <!-- OpenLayers JavaScript -->
-  <script src="https://cdn.jsdelivr.net/npm/ol@10.7.0/dist/ol.js"></script>
+ <!-- OpenLayers JavaScript -->
+ <script src="https://cdn.jsdelivr.net/npm/ol@10.7.0/dist/ol.js"></script>
 
-  <style>
+ <style>
 
-    html,
-    body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-    }
+ html,
+ body {
+ margin: 0;
+ padding: 0;
+ width: 100%;
+ height: 100%;
+ }
 
-    #map {
-      width: 100%;
-      height: 100vh;
-    }
+ #map {
+ width: 100%;
+ height: 100vh;
+ }
 
-    /* Find My Location button */
-    #locateButton {
-      position: absolute;
-      top: 10px;
-      left: 50px;
-      z-index: 1000;
+ /* Find My Location button */
+ #locateButton {
+ position: absolute;
+ top: 10px;
+ left: 50px;
+ z-index: 1000;
 
-      background: white;
-      color: #333;
+ background: white;
+ color: #333;
 
-      border: 2px solid #0064FF;
-      border-radius: 6px;
+ border: 2px solid #0064FF;
+ border-radius: 6px;
 
-      padding: 10px 14px;
+ padding: 10px 14px;
 
-      font-size: 16px;
-      font-weight: bold;
+ font-size: 16px;
+ font-weight: bold;
 
-      cursor: pointer;
+ cursor: pointer;
 
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-    }
+ box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+ }
 
-    #locateButton:hover {
-      background: #f2f2f2;
-    }
+ #locateButton:hover {
+ background: #f2f2f2;
+ }
 
-  </style>
+ </style>
 
 </head>
 
 
 <body>
 
-  <!-- Map -->
-  <div id="map"></div>
+ <!-- Map -->
+ <div id="map"></div>
 
-  <!-- Location button -->
-  <button id="locateButton" type="button">
-    📍 Find My Location
-  </button>
-
-
-  <script>
-
-  // =====================================================
-  // BASEMAP
-  // =====================================================
-
-  const osmLayer = new ol.layer.Tile({
-    source: new ol.source.OSM()
-  });
+ <!-- Location button -->
+ <button id="locateButton" type="button">
+ 📍 Find My Location
+ </button>
 
 
-  // =====================================================
-  // MLR CONSERVATION EASEMENTS
-  // Load only features inside the current map extent
-  // =====================================================
+ <script>
 
-  const geojsonFormat = new ol.format.GeoJSON();
+ // =====================================================
+ // BASEMAP
+ // =====================================================
 
-
-  const mlrSource = new ol.source.Vector({
-
-    strategy: ol.loadingstrategy.bbox,
-
-    loader: function(extent, resolution, projection) {
-
-      const geometry = extent.join(',');
-
-      const url =
-        'https://services3.arcgis.com/mtA9zsG1MSKLQNza/arcgis/rest/services/MLR_CE_Property_Boundaries_View_3857/FeatureServer/0/query' +
-        '?where=1%3D1' +
-        '&geometry=' + encodeURIComponent(geometry) +
-        '&geometryType=esriGeometryEnvelope' +
-        '&inSR=3857' +
-        '&spatialRel=esriSpatialRelIntersects' +
-        '&outFields=*' +
-        '&returnGeometry=true' +
-        '&outSR=3857' +
-        '&f=geojson';
+ const osmLayer = new ol.layer.Tile({
+ source: new ol.source.OSM()
+ });
 
 
-      fetch(url)
+ // =====================================================
+ // MLR CONSERVATION EASEMENTS
+ // Load only features inside the current map extent
+ // =====================================================
 
-        .then(function(response) {
-
-          if (!response.ok) {
-            throw new Error(
-              'MLR request failed: ' + response.status
-            );
-          }
-
-          return response.json();
-
-        })
-
-        .then(function(data) {
-
-          console.log(
-            'MLR features returned:',
-            data.features ? data.features.length : 0
-          );
+ const geojsonFormat = new ol.format.GeoJSON();
 
 
-          const features =
-            geojsonFormat.readFeatures(data, {
+ const mlrSource = new ol.source.Vector({
 
-              dataProjection: 'EPSG:3857',
+ strategy: ol.loadingstrategy.bbox,
 
-              featureProjection: 'EPSG:3857'
+ loader: function(extent, resolution, projection) {
 
-            });
+ const geometry = extent.join(',');
 
-
-          mlrSource.addFeatures(features);
-
-        })
-
-        .catch(function(error) {
-
-          console.error(
-            'MLR layer error:',
-            error
-          );
-
-          mlrSource.removeLoadedExtent(extent);
-
-        });
-
-    }
-
-  });
+ const url =
+ 'https://services3.arcgis.com/mtA9zsG1MSKLQNza/arcgis/rest/services/MLR_CE_Property_Boundaries_View_3857/FeatureServer/0/query' +
+ '?where=1%3D1' +
+ '&geometry=' + encodeURIComponent(geometry) +
+ '&geometryType=esriGeometryEnvelope' +
+ '&inSR=3857' +
+ '&spatialRel=esriSpatialRelIntersects' +
+ '&outFields=*' +
+ '&returnGeometry=true' +
+ '&outSR=3857' +
+ '&f=geojson';
 
 
+ fetch(url)
 
-  // =====================================================
-  // MLR LAYER STYLE
-  // =====================================================
+ .then(function(response) {
 
-  const mlrLayer = new ol.layer.Vector({
+ if (!response.ok) {
+ throw new Error(
+ 'MLR request failed: ' + response.status
+ );
+ }
 
-    source: mlrSource,
+ return response.json();
 
-    style: new ol.style.Style({
+ })
 
-      stroke: new ol.style.Stroke({
-        color: '#0066FF',
-        width: 2
-      }),
+ .then(function(data) {
 
-      fill: new ol.style.Fill({
-        color: 'rgba(0, 102, 255, 0.15)'
-      })
+ console.log(
+ 'MLR features returned:',
+ data.features ? data.features.length : 0
+ );
 
-    })
 
-  });
+ const features =
+ geojsonFormat.readFeatures(data, {
+
+ dataProjection: 'EPSG:3857',
+
+ featureProjection: 'EPSG:3857'
+
+ });
+
+
+ mlrSource.addFeatures(features);
+
+ })
+
+ .catch(function(error) {
+
+ console.error(
+ 'MLR layer error:',
+ error
+ );
+
+ mlrSource.removeLoadedExtent(extent);
+
+ });
+
+ }
+
+ });
 
 
 
-  // =====================================================
-  // CREATE MAP
-  // =====================================================
+ // =====================================================
+ // MLR LAYER STYLE
+ // =====================================================
 
-  const map = new ol.Map({
+ const mlrLayer = new ol.layer.Vector({
 
-    target: 'map',
+ source: mlrSource,
 
-    layers: [
-      osmLayer,
-      mlrLayer
-    ],
+ style: new ol.style.Style({
 
-    view: new ol.View({
+ stroke: new ol.style.Stroke({
+ color: '#0066FF',
+ width: 2
+ }),
 
-      center: ol.proj.fromLonLat([
-        -112.04,
-        46.59
-      ]),
+ fill: new ol.style.Fill({
+ color: 'rgba(0, 102, 255, 0.15)'
+ })
 
-      zoom: 7
+ })
 
-    })
+ });
 
-  });
 
-</script>
+
+ // =====================================================
+ // CREATE MAP
+ // =====================================================
+
+ const map = new ol.Map({
+
+ target: 'map',
+
+ layers: [
+ osmLayer,
+ mlrLayer
+ ],
+
+ view: new ol.View({
+
+ center: ol.proj.fromLonLat([
+ -112.04,
+ 46.59
+ ]),
+
+ zoom: 7
+
+ })
+
+ });
+
+
+
+ // =====================================================
+ // USER LOCATION MARKER
+ // =====================================================
+
+ const locationFeature = new ol.Feature();
+
+
+ locationFeature.setStyle(
+
+ new ol.style.Style({
+
+ image: new ol.style.Circle({
+
+ radius: 8,
+
+ fill: new ol.style.Fill({
+ color: '#0064FF'
+ }),
+
+ stroke: new ol.style.Stroke({
+ color: '#FFFFFF',
+ width: 3
+ })
+
+ })
+
+ })
+
+ );
+
+
+ // =====================================================
+ // USER LOCATION LAYER
+ // =====================================================
+
+ const locationSource = new ol.source.Vector({
+
+ features: [
+ locationFeature
+ ]
+
+ });
+
+
+ const locationLayer = new ol.layer.Vector({
+
+ source: locationSource
+
+ });
+
+
+ // Keep the location dot above the MLR polygons
+ locationLayer.setZIndex(100);
+
+
+ map.addLayer(locationLayer);
+
+
+
+ // =====================================================
+ // FIND MY LOCATION WITH CONTINUOUS TRACKING
+ // =====================================================
+
+ const locateButton =
+ document.getElementById('locateButton');
+
+
+ let watchId = null;
+
+ let following = false;
+
+
+ locateButton.addEventListener('click', function() {
+
+
+ // Check whether the browser supports geolocation
+ if (!navigator.geolocation) {
+
+ alert(
+ 'Your device does not support location services.'
+ );
+
+ return;
+
+ }
+
+
+ // =====================================================
+ // STOP FOLLOWING
+ // =====================================================
+
+ if (following) {
+
+ if (watchId !== null) {
+
+ navigator.geolocation.clearWatch(
+ watchId
+ );
+
+ }
+
+ watchId = null;
+
+ following = false;
+
+ locateButton.innerHTML =
+ '📍 Find My Location';
+
+ return;
+
+ }
+
+
+ // =====================================================
+ // START FOLLOWING
+ // =====================================================
+
+ following = true;
+
+ locateButton.innerHTML =
+ '⏹ Stop Following';
+
+
+ watchId =
+ navigator.geolocation.watchPosition(
+
+
+ // -----------------------------------------------------
+ // LOCATION SUCCESS
+ // -----------------------------------------------------
+
+ function(position) {
+
+ const longitude =
+ position.coords.longitude;
+
+ const latitude =
+ position.coords.latitude;
+
+
+ // GPS provides longitude/latitude in EPSG:4326.
+ // Convert to the Web Mercator coordinates used by map.
+
+ const coordinates =
+ ol.
