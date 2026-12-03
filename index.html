@@ -318,17 +318,70 @@
  );
 
 
- const features =
- geojsonFormat.readFeatures(data, {
+const features =
+geojsonFormat.readFeatures(data, {
 
- dataProjection: 'EPSG:3857',
+dataProjection: 'EPSG:3857',
 
- featureProjection: 'EPSG:3857'
+featureProjection: 'EPSG:3857'
 
- });
+});
 
 
- mlrSource.addFeatures(features);
+// Prevent the same easement from being loaded
+// more than once by overlapping BBOX requests.
+
+const newFeatures = [];
+
+
+features.forEach(function(feature) {
+
+ const objectId =
+ feature.get('OBJECTID');
+
+
+ if (
+ objectId !== undefined &&
+ objectId !== null
+ ) {
+
+  const featureId =
+  'MLR_' + objectId;
+
+
+  feature.setId(
+  featureId
+  );
+
+
+  // Only add the feature if it isn't already loaded
+  if (
+  !mlrSource.getFeatureById(featureId)
+  ) {
+
+   newFeatures.push(
+   feature
+   );
+
+  }
+
+ }
+
+ else {
+
+  // Fallback in case OBJECTID is ever missing
+  newFeatures.push(
+  feature
+  );
+
+ }
+
+});
+
+
+mlrSource.addFeatures(
+newFeatures
+);
 
  })
 
