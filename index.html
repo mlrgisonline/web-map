@@ -437,5 +437,116 @@ const popupOverlay = new ol.Overlay({
 
 
 map.addOverlay(popupOverlay);
+    // =====================================================
+// CLICK MLR EASEMENT
+// =====================================================
+
+map.on('singleclick', function(event) {
+
+  // Close any existing popup
+  popupOverlay.setPosition(undefined);
+
+
+  const feature = map.forEachFeatureAtPixel(
+
+    event.pixel,
+
+    function(feature, layer) {
+
+      // Only return features from the MLR layer
+      if (layer === mlrLayer) {
+        return feature;
+      }
+
+    }
+
+  );
+
+
+  // Nothing clicked
+  if (!feature) {
+    return;
+  }
+
+
+  // Get attributes
+  const ceNumber =
+    feature.get('CE_NUM_ALL') ?? 'Not available';
+
+  const county =
+    feature.get('COUNTY') ?? 'Not available';
+
+  const acres =
+    feature.get('TTL_DB_AC') ?? 'Not available';
+
+  const year =
+    feature.get('YEAR_REC') ?? 'Not available';
+
+  const watershed =
+    feature.get('WATERSHED') ?? 'Not available';
+
+  const ecosystem =
+    feature.get('ECOSYSTEM') ?? 'Not available';
+
+  const recordingInfo =
+    feature.get('REC_INFO') ?? 'Not available';
+
+
+  // Build popup contents
+  popupContent.innerHTML =
+
+    '<div class="popup-title">' +
+      'MLR CE #' + ceNumber +
+    '</div>' +
+
+    '<div class="popup-row">' +
+      '<span class="popup-label">County:</span> ' +
+      county +
+    '</div>' +
+
+    '<div class="popup-row">' +
+      '<span class="popup-label">Acres:</span> ' +
+      acres +
+    '</div>' +
+
+    '<div class="popup-row">' +
+      '<span class="popup-label">Year Recorded:</span> ' +
+      year +
+    '</div>' +
+
+    '<div class="popup-row">' +
+      '<span class="popup-label">Watershed:</span> ' +
+      watershed +
+    '</div>' +
+
+    '<div class="popup-row">' +
+      '<span class="popup-label">Ecosystem:</span> ' +
+      ecosystem +
+    '</div>' +
+
+    '<div class="popup-row">' +
+      '<span class="popup-label">Recording Information:</span><br>' +
+      recordingInfo +
+    '</div>';
+
+
+  // Display popup at click location
+  popupOverlay.setPosition(
+    event.coordinate
+  );
+
+});
+    // =====================================================
+// CLOSE POPUP
+// =====================================================
+
+popupCloser.addEventListener(
+  'click',
+  function() {
+
+    popupOverlay.setPosition(undefined);
+
+  }
+);
 
 </script>
