@@ -10,7 +10,7 @@
     content="width=device-width, initial-scale=1.0"
   >
 
-  <title>MLR OpenSource Web Map</title>
+  <title>Matt's Web Map</title>
 
   <!-- OpenLayers CSS -->
   <link
@@ -47,14 +47,29 @@
 
 
     /* ==================================================
-       FIND MY LOCATION BUTTON
+       TOP-LEFT TOOLBAR
        ================================================== */
 
-    #locateButton {
+    #mapToolbar {
       position: absolute;
       top: 10px;
-      left: 50px;
+      left: 42px;
       z-index: 1000;
+
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+
+      font-family: Arial, sans-serif;
+    }
+
+
+    /* ==================================================
+       HOME BUTTON
+       ================================================== */
+
+    #homeButton {
+      height: 43px;
 
       background: white;
       color: #333;
@@ -62,10 +77,41 @@
       border: 2px solid #0064FF;
       border-radius: 6px;
 
-      padding: 10px 14px;
+      padding: 8px 11px;
 
-      font-size: 16px;
+      font-size: 15px;
       font-weight: bold;
+
+      cursor: pointer;
+
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+
+
+    #homeButton:hover {
+      background: #f2f2f2;
+    }
+
+
+    /* ==================================================
+       MY LOCATION BUTTON
+       ================================================== */
+
+    #locateButton {
+      height: 43px;
+
+      background: white;
+      color: #333;
+
+      border: 2px solid #0064FF;
+      border-radius: 6px;
+
+      padding: 8px 12px;
+
+      font-size: 15px;
+      font-weight: bold;
+
+      white-space: nowrap;
 
       cursor: pointer;
 
@@ -83,18 +129,11 @@
        ================================================== */
 
     #ceSearch {
-      position: absolute;
-      top: 65px;
-      left: 10px;
-      z-index: 1000;
-
       background: white;
 
-      padding: 9px;
+      padding: 6px;
 
       border-radius: 6px;
-
-      font-family: Arial, sans-serif;
 
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
     }
@@ -102,6 +141,7 @@
 
     #ceSearchRow {
       display: flex;
+      align-items: center;
       gap: 5px;
     }
 
@@ -110,8 +150,9 @@
       box-sizing: border-box;
 
       width: 125px;
+      height: 31px;
 
-      padding: 7px;
+      padding: 6px 7px;
 
       border: 1px solid #888;
       border-radius: 4px;
@@ -121,7 +162,9 @@
 
 
     #ceSearchButton {
-      padding: 7px 11px;
+      height: 31px;
+
+      padding: 6px 11px;
 
       background: #0066CC;
       color: white;
@@ -148,8 +191,7 @@
 
 
     /*
-     * IMPORTANT:
-     * The message area takes up NO SPACE when empty.
+     * The message area occupies no space while empty.
      */
 
     #ceSearchMessage {
@@ -161,11 +203,6 @@
       color: #333;
     }
 
-
-    /*
-     * The message area appears only when there is
-     * actually something to display.
-     */
 
     #ceSearchMessage:not(:empty) {
       display: block;
@@ -308,24 +345,52 @@
        MOBILE ADJUSTMENTS
        ================================================== */
 
-    @media (max-width: 600px) {
+    @media (max-width: 700px) {
 
+      #mapToolbar {
+        left: 40px;
+        gap: 5px;
+
+        flex-wrap: wrap;
+
+        max-width: calc(100vw - 55px);
+      }
+
+
+      #homeButton,
       #locateButton {
-        left: 45px;
+        height: 38px;
 
-        padding: 8px 10px;
+        padding: 6px 8px;
 
         font-size: 13px;
       }
 
 
       #ceSearch {
-        top: 58px;
+        padding: 4px;
+      }
+
+
+      #ceSearchInput {
+        width: 105px;
+        height: 30px;
+
+        font-size: 13px;
+      }
+
+
+      #ceSearchButton {
+        height: 30px;
+
+        padding: 5px 8px;
+
+        font-size: 13px;
       }
 
 
       #basemapControl {
-        top: 120px;
+        top: 105px;
         right: 8px;
 
         padding: 9px 11px;
@@ -357,52 +422,63 @@
 
 
   <!-- ==================================================
-       FIND MY LOCATION
+       TOP-LEFT TOOLBAR
        ================================================== -->
 
-  <button
-    id="locateButton"
-    type="button"
-  >
-    📍 Find My Location
-  </button>
+  <div id="mapToolbar">
+
+    <!-- Home is immediately right of the +/- control -->
+
+    <button
+      id="homeButton"
+      type="button"
+      title="Return to the original map view"
+      aria-label="Return to original map view"
+    >
+      🏠 Home
+    </button>
 
 
-  <!-- ==================================================
-       CE SEARCH
-       ================================================== -->
+    <!-- My Location -->
 
-  <div id="ceSearch">
+    <button
+      id="locateButton"
+      type="button"
+    >
+      📍 My Location
+    </button>
 
-    <div id="ceSearchRow">
 
-      <input
-        id="ceSearchInput"
-        type="text"
-        placeholder="Enter CE #"
-        aria-label="Enter CE number"
-        autocomplete="off"
-      >
+    <!-- CE Search -->
 
-      <button
-        id="ceSearchButton"
-        type="button"
-      >
-        Search
-      </button>
+    <div id="ceSearch">
+
+      <div id="ceSearchRow">
+
+        <input
+          id="ceSearchInput"
+          type="text"
+          placeholder="Enter CE #"
+          aria-label="Enter CE number"
+          autocomplete="off"
+        >
+
+        <button
+          id="ceSearchButton"
+          type="button"
+        >
+          Search
+        </button>
+
+      </div>
+
+
+      <div
+        id="ceSearchMessage"
+        aria-live="polite"
+      ></div>
 
     </div>
-
-
-    <!--
-      This still exists for search status messages,
-      but CSS completely hides it while empty.
-    -->
-
-    <div
-      id="ceSearchMessage"
-      aria-live="polite"
-    ></div>
 
   </div>
 
@@ -492,6 +568,23 @@
       'arcgis/rest/services/' +
       'MLR_CE_Property_Boundaries_view/' +
       'FeatureServer/0/query';
+
+
+    /*
+     * Initial map view used when the map first loads and
+     * when the Home button is pressed.
+     */
+
+    const INITIAL_CENTER_LONGITUDE =
+      -110.00;
+
+
+    const INITIAL_CENTER_LATITUDE =
+      47.00;
+
+
+    const INITIAL_ZOOM =
+      8;
 
 
     // =====================================================
@@ -1034,14 +1127,14 @@
             center:
               ol.proj.fromLonLat([
 
-                -110.00,
+                INITIAL_CENTER_LONGITUDE,
 
-                47.00
+                INITIAL_CENTER_LATITUDE
 
               ]),
 
             zoom:
-              8
+              INITIAL_ZOOM
 
           })
 
@@ -1526,12 +1619,36 @@
 
 
     // =====================================================
-    // LOCATION VARIABLES
+    // UI ELEMENTS AND LOCATION VARIABLES
     // =====================================================
+
+    const homeButton =
+      document.getElementById(
+        'homeButton'
+      );
+
 
     const locateButton =
       document.getElementById(
         'locateButton'
+      );
+
+
+    const ceSearchInput =
+      document.getElementById(
+        'ceSearchInput'
+      );
+
+
+    const ceSearchButton =
+      document.getElementById(
+        'ceSearchButton'
+      );
+
+
+    const ceSearchMessage =
+      document.getElementById(
+        'ceSearchMessage'
       );
 
 
@@ -1542,6 +1659,10 @@
     let following =
       false;
 
+
+    // =====================================================
+    // STOP LOCATION TRACKING
+    // =====================================================
 
     function stopLocationTracking() {
 
@@ -1565,9 +1686,83 @@
 
 
       locateButton.innerHTML =
-        '📍 Find My Location';
+        '📍 My Location';
 
     }
+
+
+    // =====================================================
+    // HOME BUTTON
+    // =====================================================
+
+    homeButton.addEventListener(
+      'click',
+      function() {
+
+        /*
+         * Stop GPS tracking so the map remains at home.
+         */
+
+        stopLocationTracking();
+
+
+        /*
+         * Close popup and clear cyan highlight.
+         */
+
+        popupOverlay.setPosition(
+          undefined
+        );
+
+
+        highlightSource.clear();
+
+
+        /*
+         * Clear search text and status.
+         */
+
+        ceSearchInput.value =
+          '';
+
+
+        ceSearchMessage.textContent =
+          '';
+
+
+        ceSearchMessage.className =
+          '';
+
+
+        /*
+         * Return smoothly to the original center and zoom.
+         */
+
+        map.getView().animate(
+
+          {
+
+            center:
+              ol.proj.fromLonLat([
+
+                INITIAL_CENTER_LONGITUDE,
+
+                INITIAL_CENTER_LATITUDE
+
+              ]),
+
+            zoom:
+              INITIAL_ZOOM,
+
+            duration:
+              700
+
+          }
+
+        );
+
+      }
+    );
 
 
     // =====================================================
@@ -1667,26 +1862,8 @@
 
 
     // =====================================================
-    // CE NUMBER SEARCH
+    // SEARCH MESSAGE
     // =====================================================
-
-    const ceSearchInput =
-      document.getElementById(
-        'ceSearchInput'
-      );
-
-
-    const ceSearchButton =
-      document.getElementById(
-        'ceSearchButton'
-      );
-
-
-    const ceSearchMessage =
-      document.getElementById(
-        'ceSearchMessage'
-      );
-
 
     function setSearchMessage(
       message,
@@ -1702,6 +1879,10 @@
 
     }
 
+
+    // =====================================================
+    // NORMALIZE CE NUMBER
+    // =====================================================
 
     function normalizeCENumber(
       enteredValue
@@ -1724,6 +1905,13 @@
       ceNumber =
         ceNumber.trim();
 
+
+      /*
+       * Convert:
+       *
+       * 3   to 003
+       * 27  to 027
+       */
 
       if (
         /^\d+$/.test(
@@ -1748,6 +1936,10 @@
 
     }
 
+
+    // =====================================================
+    // CE NUMBER SEARCH
+    // =====================================================
 
     function searchForCE() {
 
@@ -1788,8 +1980,7 @@
 
 
       /*
-       * Stop GPS tracking so it cannot pull the map away
-       * from the search result.
+       * Stop GPS tracking so it cannot pull the map away.
        */
 
       stopLocationTracking();
@@ -1939,7 +2130,7 @@
 
 
           /*
-           * Zoom to the complete easement.
+           * Zoom to all returned geometry.
            */
 
           const searchExtent =
@@ -1995,8 +2186,7 @@
 
 
           /*
-           * Open the normal easement popup after the
-           * zoom animation completes.
+           * Open popup after zoom animation.
            */
 
           const firstFeature =
@@ -2059,9 +2249,9 @@
     }
 
 
-    /*
-     * Search button.
-     */
+    // =====================================================
+    // SEARCH EVENT LISTENERS
+    // =====================================================
 
     ceSearchButton.addEventListener(
       'click',
@@ -2072,10 +2262,6 @@
       }
     );
 
-
-    /*
-     * Pressing Enter also searches.
-     */
 
     ceSearchInput.addEventListener(
       'keydown',
