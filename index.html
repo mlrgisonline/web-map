@@ -23,10 +23,11 @@
     src="https://cdn.jsdelivr.net/npm/ol@10.7.0/dist/ol.js"
   ></script>
 
-  <!-- Applies Mapbox/Esri vector-tile styles in OpenLayers -->
+  <!-- Used to apply Esri Hybrid Reference vector styling -->
   <script
     src="https://cdn.jsdelivr.net/npm/ol-mapbox-style@13.9.0/dist/olms.js"
   ></script>
+
 
   <style>
 
@@ -38,13 +39,16 @@
       height: 100%;
     }
 
+
     #map {
       width: 100%;
       height: 100vh;
     }
 
 
-    /* Find My Location button */
+    /* ==================================================
+       FIND MY LOCATION BUTTON
+       ================================================== */
 
     #locateButton {
       position: absolute;
@@ -68,12 +72,15 @@
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
     }
 
+
     #locateButton:hover {
       background: #f2f2f2;
     }
 
 
-    /* Basemap selector */
+    /* ==================================================
+       BASEMAP SELECTOR
+       ================================================== */
 
     #basemapControl {
       position: absolute;
@@ -94,10 +101,12 @@
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
     }
 
+
     #basemapControl strong {
       display: block;
       margin-bottom: 6px;
     }
+
 
     #basemapControl label {
       display: block;
@@ -106,7 +115,9 @@
     }
 
 
-   /* Easement popup */
+    /* ==================================================
+       EASEMENT POPUP
+       ================================================== */
 
     .ol-popup {
       position: absolute;
@@ -130,8 +141,6 @@
     }
 
 
-    /* Popup pointer */
-
     .ol-popup::after {
       content: "";
 
@@ -148,8 +157,6 @@
       border-color: white transparent transparent transparent;
     }
 
-
-    /* Popup close button */
 
     #popupCloser {
       position: absolute;
@@ -197,12 +204,17 @@
 
 <body>
 
-  <!-- Map -->
+
+  <!-- ==================================================
+       MAP
+       ================================================== -->
 
   <div id="map"></div>
 
 
-  <!-- Location button -->
+  <!-- ==================================================
+       FIND MY LOCATION
+       ================================================== -->
 
   <button
     id="locateButton"
@@ -212,44 +224,60 @@
   </button>
 
 
-  <!-- Basemap selector -->
+  <!-- ==================================================
+       BASEMAP SELECTOR
+       ================================================== -->
 
   <div id="basemapControl">
 
     <strong>Basemap</strong>
 
+
     <label>
+
       <input
         type="radio"
         name="basemap"
         value="osm"
         checked
       >
+
       OpenStreetMap
+
     </label>
 
+
     <label>
+
       <input
         type="radio"
         name="basemap"
         value="hybrid"
       >
+
       Imagery Hybrid
+
     </label>
 
+
     <label>
+
       <input
         type="radio"
         name="basemap"
         value="topo"
       >
+
       Topographic
+
     </label>
 
-   </div>
+  </div>
 
 
-  <!-- Easement attribute popup -->
+  <!-- ==================================================
+       EASEMENT ATTRIBUTE POPUP
+       ================================================== -->
 
   <div
     id="popup"
@@ -271,8 +299,9 @@
 
   <script>
 
+
     // =====================================================
-    // OPENSTREETMAP BASEMAP
+    // OPENSTREETMAP
     // =====================================================
 
     const osmLayer =
@@ -290,7 +319,7 @@
     // =====================================================
     // WORLD IMAGERY
     //
-    // This is the imagery portion of Imagery Hybrid.
+    // Base imagery used by Imagery Hybrid
     // =====================================================
 
     const aerialLayer =
@@ -340,9 +369,7 @@
     // =====================================================
     // ESRI HYBRID REFERENCE VECTOR SOURCE
     //
-    // IMPORTANT:
-    // The full VectorTileServer path is specified directly.
-    // This fixes the earlier 400 Bad Request tile errors.
+    // Provides roads, boundaries, labels, railways, etc.
     // =====================================================
 
     const hybridVectorSource =
@@ -366,9 +393,7 @@
 
 
     // =====================================================
-    // ESRI HYBRID REFERENCE VECTOR LAYER
-    //
-    // Roads, labels, boundaries, railways and places.
+    // HYBRID REFERENCE VECTOR LAYER
     // =====================================================
 
     const hybridReferenceLayer =
@@ -386,18 +411,13 @@
       });
 
 
-    /*
-     * Keep hybrid roads and labels above the MLR polygons
-     * and cyan selected-feature highlight.
-     */
-
     hybridReferenceLayer.setZIndex(
       60
     );
 
 
     // =====================================================
-    // LOAD THE ESRI HYBRID REFERENCE STYLE
+    // LOAD ESRI HYBRID REFERENCE STYLE
     // =====================================================
 
     const hybridStyleUrl =
@@ -405,12 +425,6 @@
       '30d6b8271e1849cd9c3042060001f425/' +
       'resources/styles/root.json';
 
-    
-    /*
-     * Download the style JSON. We patch its vector source
-     * so relative ArcGIS URLs cannot generate the broken
-     * tile requests that omitted /VectorTileServer/.
-     */
 
     fetch(hybridStyleUrl)
 
@@ -430,13 +444,9 @@
 
       })
 
+
       .then(function(styleJson) {
 
-        /*
-         * Identify the source name used by the Esri style.
-         * Esri styles normally use "esri", but finding the
-         * key makes the code resilient to a renamed source.
-         */
 
         const sourceNames =
           Object.keys(
@@ -460,9 +470,8 @@
 
 
         /*
-         * Patch the source in the style itself. This keeps
-         * ol-mapbox-style from resolving the original
-         * relative source into the incomplete tile URL.
+         * Force the style to use the correct
+         * ArcGIS VectorTileServer endpoint.
          */
 
         styleJson.sources[sourceName] = {
@@ -486,11 +495,6 @@
         };
 
 
-        /*
-         * Apply only the style rules to our explicitly
-         * constructed VectorTile layer and source.
-         */
-
         return olms.applyStyle(
 
           hybridReferenceLayer,
@@ -503,28 +507,36 @@
 
       })
 
+
       .then(function() {
 
-  console.log(
-    'Esri Hybrid Reference style loaded.'
-  );
+        /*
+         * Diagnostic remains available in F12 Console,
+         * but nothing is displayed in the basemap box.
+         */
 
-})
+        console.log(
+          'Esri Hybrid Reference style loaded.'
+        );
+
+      })
+
+
       .catch(function(error) {
 
-  console.error(
-    'Hybrid Reference Layer failed to load:',
-    error
-  );
+        console.error(
+          'Hybrid Reference Layer failed to load:',
+          error
+        );
 
-});
+      });
 
 
     // =====================================================
     // MLR CONSERVATION EASEMENTS
     //
-    // EsriJSON is retained because this is what corrected
-    // the polygon-hole rendering problem.
+    // IMPORTANT:
+    // Keep EsriJSON. This fixed the polygon-hole problem.
     // =====================================================
 
     const esriFormat =
@@ -537,12 +549,14 @@
         strategy:
           ol.loadingstrategy.bbox,
 
+
         loader:
           function(
             extent,
             resolution,
             projection
           ) {
+
 
             const geometry =
               extent.join(',');
@@ -579,6 +593,7 @@
 
             fetch(url)
 
+
               .then(function(response) {
 
                 if (!response.ok) {
@@ -595,7 +610,9 @@
 
               })
 
+
               .then(function(data) {
+
 
                 if (data.error) {
 
@@ -622,15 +639,16 @@
                   );
 
 
-                // -----------------------------------------
+                // =========================================
                 // PREVENT DUPLICATE FEATURES
-                // -----------------------------------------
+                // =========================================
 
                 const newFeatures = [];
 
 
                 features.forEach(
                   function(feature) {
+
 
                     const objectId =
                       feature.get(
@@ -642,6 +660,7 @@
                       objectId !== undefined &&
                       objectId !== null
                     ) {
+
 
                       const featureId =
 
@@ -667,6 +686,7 @@
                       }
 
                     }
+
 
                     else {
 
@@ -698,6 +718,7 @@
                 );
 
               })
+
 
               .catch(function(error) {
 
@@ -808,6 +829,8 @@
 
     // =====================================================
     // CREATE MAP
+    //
+    // Statewide Montana opening view
     // =====================================================
 
     const map =
@@ -818,50 +841,49 @@
 
         layers: [
 
-          /*
-           * Basemaps
-           */
-
           osmLayer,
 
           aerialLayer,
 
           topoLayer,
 
-
-          /*
-           * Operational layers
-           */
-
           mlrLayer,
 
           highlightLayer,
-
-
-          /*
-           * Imagery Hybrid labels and boundaries
-           */
 
           hybridReferenceLayer
 
         ],
 
+
         view:
-  new ol.View({
+          new ol.View({
 
-    center:
-      ol.proj.fromLonLat([
+            /*
+             * Approximate statewide Montana center.
+             */
 
-        -109.65,
+            center:
+              ol.proj.fromLonLat([
 
-        47.00
+                -109.65,
 
-      ]),
+                47.00
 
-    zoom:
-      6
+              ]),
 
-  })
+            /*
+             * Zoom 6 displays a statewide view instead
+             * of opening tightly around Helena.
+             */
+
+            zoom:
+              6
+
+          })
+
+      });
+
 
     // =====================================================
     // BASEMAP SELECTOR
@@ -875,6 +897,7 @@
 
     basemapButtons.forEach(
       function(button) {
+
 
         button.addEventListener(
           'change',
@@ -894,13 +917,16 @@
                 true
               );
 
+
               aerialLayer.setVisible(
                 false
               );
 
+
               topoLayer.setVisible(
                 false
               );
+
 
               hybridReferenceLayer.setVisible(
                 false
@@ -922,13 +948,16 @@
                 false
               );
 
+
               aerialLayer.setVisible(
                 true
               );
 
+
               topoLayer.setVisible(
                 false
               );
+
 
               hybridReferenceLayer.setVisible(
                 true
@@ -950,13 +979,16 @@
                 false
               );
 
+
               aerialLayer.setVisible(
                 false
               );
 
+
               topoLayer.setVisible(
                 true
               );
+
 
               hybridReferenceLayer.setVisible(
                 false
@@ -1105,6 +1137,7 @@
       value
     ) {
 
+
       if (
         value === null ||
         value === undefined ||
@@ -1154,6 +1187,7 @@
       feature,
       coordinate
     ) {
+
 
       const ceNumber =
         safeText(
@@ -1302,6 +1336,7 @@
       'singleclick',
       function(event) {
 
+
         popupOverlay.setPosition(
           undefined
         );
@@ -1319,6 +1354,7 @@
               feature,
               layer
             ) {
+
 
               if (
                 layer ===
@@ -1379,6 +1415,7 @@
       'click',
       function() {
 
+
         popupOverlay.setPosition(
           undefined
         );
@@ -1412,6 +1449,7 @@
       'click',
       function() {
 
+
         if (
           !navigator.geolocation
         ) {
@@ -1419,6 +1457,7 @@
           alert(
             'Your device does not support location services.'
           );
+
 
           return;
 
@@ -1432,6 +1471,7 @@
         if (
           following
         ) {
+
 
           if (
             watchId !== null
@@ -1482,6 +1522,7 @@
             // ---------------------------------------------
 
             function(position) {
+
 
               const longitude =
                 position.coords.longitude;
@@ -1534,6 +1575,7 @@
             // ---------------------------------------------
 
             function(error) {
+
 
               console.error(
                 'Location error:',
