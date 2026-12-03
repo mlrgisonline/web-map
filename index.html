@@ -300,7 +300,7 @@
  // MLR CONSERVATION EASEMENTS
  // =====================================================
 
- const geojsonFormat = new ol.format.GeoJSON();
+ const esriFormat = new ol.format.EsriJSON();
 
 
  const mlrSource = new ol.source.Vector({
@@ -322,7 +322,7 @@
  '&outFields=*' +
  '&returnGeometry=true' +
  '&outSR=3857' +
- '&f=geojson';
+ '&f=json';
 
 
  fetch(url)
@@ -350,7 +350,7 @@
 
 
  const features =
- geojsonFormat.readFeatures(data, {
+ esriFormat.readFeatures(data, {
 
  dataProjection: 'EPSG:3857',
 
