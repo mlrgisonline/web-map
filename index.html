@@ -8,11 +8,13 @@
   <meta name="viewport"
         content="width=device-width, initial-scale=1.0">
 
-  <title>MLR Map Test</title>
+  <title>Matt's Web Map</title>
 
+  <!-- OpenLayers CSS -->
   <link rel="stylesheet"
         href="https://cdn.jsdelivr.net/npm/ol@10.7.0/ol.css">
 
+  <!-- OpenLayers JavaScript -->
   <script src="https://cdn.jsdelivr.net/npm/ol@10.7.0/dist/ol.js"></script>
 
   <style>
@@ -30,6 +32,33 @@
       height: 100vh;
     }
 
+    /* Find My Location button */
+    #locateButton {
+      position: absolute;
+      top: 10px;
+      left: 50px;
+      z-index: 1000;
+
+      background: white;
+      color: #333;
+
+      border: 2px solid #0064FF;
+      border-radius: 6px;
+
+      padding: 10px 14px;
+
+      font-size: 16px;
+      font-weight: bold;
+
+      cursor: pointer;
+
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    #locateButton:hover {
+      background: #f2f2f2;
+    }
+
   </style>
 
 </head>
@@ -37,10 +66,20 @@
 
 <body>
 
+  <!-- Map -->
   <div id="map"></div>
+
+  <!-- Location button -->
+  <button id="locateButton" type="button">
+    📍 Find My Location
+  </button>
 
 
   <script>
+
+    // =====================================================
+    // 1. CREATE THE MAP
+    // =====================================================
 
     const map = new ol.Map({
 
@@ -48,16 +87,16 @@
 
       layers: [
 
+        // OpenStreetMap basemap
         new ol.layer.Tile({
-
           source: new ol.source.OSM()
-
         })
 
       ],
 
       view: new ol.View({
 
+        // Start approximately over Montana
         center: ol.proj.fromLonLat([
           -112.04,
           46.59
@@ -69,8 +108,105 @@
 
     });
 
-  </script>
 
-</body>
 
-</html>
+    // =====================================================
+    // 2. MLR CONSERVATION EASEMENT LAYER
+    // =====================================================
+
+    const mlrSource = new ol.source.Vector({
+
+      format: new ol.format.GeoJSON(),
+
+      url:
+        'https://services3.arcgis.com/mtA9zsG1MSKLQNza/arcgis/rest/services/MLR_CE_Property_Boundaries_View_3857/FeatureServer/0/query' +
+        '?where=1%3D1' +
+        '&outFields=*' +
+        '&returnGeometry=true' +
+        '&outSR=3857' +
+        '&f=geojson'
+
+    });
+
+
+    const mlrEasements = new ol.layer.Vector({
+
+      source: mlrSource,
+
+      style: new ol.style.Style({
+
+        // Blue outline
+        stroke: new ol.style.Stroke({
+          color: '#0066FF',
+          width: 2
+        }),
+
+        // Light transparent blue fill
+        fill: new ol.style.Fill({
+          color: 'rgba(0, 102, 255, 0.15)'
+        })
+
+      })
+
+    });
+
+
+    // Add the easements to the map
+    map.addLayer(mlrEasements);
+
+
+
+    // =====================================================
+    // 3. CREATE USER LOCATION MARKER
+    // =====================================================
+
+    const locationFeature = new ol.Feature();
+
+
+    locationFeature.setStyle(
+
+      new ol.style.Style({
+
+        image: new ol.style.Circle({
+
+          radius: 8,
+
+          fill: new ol.style.Fill({
+            color: '#0064FF'
+          }),
+
+          stroke: new ol.style.Stroke({
+            color: '#FFFFFF',
+            width: 3
+          })
+
+        })
+
+      })
+
+    );
+
+
+
+    // =====================================================
+    // 4. CREATE LOCATION LAYER
+    // =====================================================
+
+    const locationSource = new ol.source.Vector({
+
+      features: [
+        locationFeature
+      ]
+
+    });
+
+
+    const locationLayer = new ol.layer.Vector({
+
+      source: locationSource
+
+    });
+
+
+    // Keep location marker above the easements
+    locationLayer.setZIndex(
