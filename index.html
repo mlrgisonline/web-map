@@ -147,14 +147,30 @@
     }
 
 
-    #ceSearchMessage {
-      min-height: 15px;
-      max-width: 205px;
+    /*
+     * IMPORTANT:
+     * The message area takes up NO SPACE when empty.
+     */
 
-      margin-top: 5px;
+    #ceSearchMessage {
+      display: none;
+
+      max-width: 205px;
 
       font-size: 12px;
       color: #333;
+    }
+
+
+    /*
+     * The message area appears only when there is
+     * actually something to display.
+     */
+
+    #ceSearchMessage:not(:empty) {
+      display: block;
+
+      margin-top: 5px;
     }
 
 
@@ -377,6 +393,12 @@
 
     </div>
 
+
+    <!--
+      This still exists for search status messages,
+      but CSS completely hides it while empty.
+    -->
+
     <div
       id="ceSearchMessage"
       aria-live="polite"
@@ -490,7 +512,6 @@
 
     // =====================================================
     // WORLD IMAGERY
-    // Base imagery used by Imagery Hybrid
     // =====================================================
 
     const aerialLayer =
@@ -644,11 +665,6 @@
           sourceNames[0];
 
 
-        /*
-         * Force the style to use the verified
-         * ArcGIS VectorTileServer endpoint.
-         */
-
         styleJson.sources[sourceName] = {
 
           type:
@@ -702,7 +718,7 @@
     // =====================================================
     // MLR CONSERVATION EASEMENTS
     //
-    // EsriJSON preserves the polygon holes correctly.
+    // Keep EsriJSON. This preserves polygon holes.
     // =====================================================
 
     const esriFormat =
@@ -1450,7 +1466,7 @@
 
 
     // =====================================================
-    // GET A GOOD POPUP LOCATION FOR A FEATURE
+    // GET POPUP LOCATION FOR A FEATURE
     // =====================================================
 
     function getFeaturePopupCoordinate(
@@ -1510,10 +1526,7 @@
 
 
     // =====================================================
-    // STOP LOCATION TRACKING
-    //
-    // Used when searching so GPS does not immediately pull
-    // the map away from the searched easement.
+    // LOCATION VARIABLES
     // =====================================================
 
     const locateButton =
@@ -1698,14 +1711,6 @@
         enteredValue.trim();
 
 
-      /*
-       * Remove optional prefixes:
-       *
-       * CE 003
-       * CE#003
-       * CE-003
-       */
-
       ceNumber =
         ceNumber.replace(
 
@@ -1719,14 +1724,6 @@
       ceNumber =
         ceNumber.trim();
 
-
-      /*
-       * Numeric CE values are stored with three digits:
-       *
-       * 3   becomes 003
-       * 27  becomes 027
-       * 125 remains 125
-       */
 
       if (
         /^\d+$/.test(
@@ -1791,16 +1788,12 @@
 
 
       /*
-       * Stop GPS tracking so the map remains on the
-       * searched conservation easement.
+       * Stop GPS tracking so it cannot pull the map away
+       * from the search result.
        */
 
       stopLocationTracking();
 
-
-      /*
-       * Escape apostrophes for the ArcGIS SQL expression.
-       */
 
       const safeCENumber =
         ceNumber.replace(
@@ -1928,7 +1921,7 @@
 
 
           /*
-           * Highlight all geometry returned for this CE.
+           * Highlight the searched easement in cyan.
            */
 
           highlightSource.clear();
@@ -1946,7 +1939,7 @@
 
 
           /*
-           * Zoom to the complete search result.
+           * Zoom to the complete easement.
            */
 
           const searchExtent =
@@ -2002,7 +1995,8 @@
 
 
           /*
-           * Open the popup after the zoom animation.
+           * Open the normal easement popup after the
+           * zoom animation completes.
            */
 
           const firstFeature =
@@ -2065,6 +2059,10 @@
     }
 
 
+    /*
+     * Search button.
+     */
+
     ceSearchButton.addEventListener(
       'click',
       function() {
@@ -2074,6 +2072,10 @@
       }
     );
 
+
+    /*
+     * Pressing Enter also searches.
+     */
 
     ceSearchInput.addEventListener(
       'keydown',
