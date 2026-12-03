@@ -60,7 +60,7 @@ const easementSource = new ol.source.Vector({
     format: new ol.format.GeoJSON(),
 
     url: function(extent) {
-        return 'https://dservices3.arcgis.com/mtA9zsG1MSKLQNza/arcgis/services/MLR_Conservation_Easements_View_WFS/WFSServer?' +
+        return 'https://dservices3.arcgis.com/mtA9zsG1MSKLQNza/arcgis/services/MLR_CE_Property_Boundaries_View_3857/WFSServer?request=getcapabilities&service=wfs' +
             'service=WFS&' +
             'version=2.0.0&' +
             'request=GetFeature&' +
