@@ -3,2044 +3,1109 @@
 
 <head>
 
-  <meta charset="UTF-8">
+ <meta charset="UTF-8">
 
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  >
+ <meta name="viewport"
+ content="width=device-width, initial-scale=1.0">
 
-  <title>Matt's Web Map</title>
+ <title>Matt's Web Map</title>
 
-  <!-- OpenLayers CSS -->
-  <link
-    rel="stylesheet"
-    href="https://cdn.jsdelivr.net/npm/ol@10.7.0/ol.css"
-  >
+ <!-- OpenLayers CSS -->
+ <link rel="stylesheet"
+ href="https://cdn.jsdelivr.net/npm/ol@10.7.0/ol.css">
 
-  <!-- OpenLayers JavaScript -->
-  <script
-    src="https://cdn.jsdelivr.net/npm/ol@10.7.0/dist/ol.js"
-  ></script>
+ <!-- OpenLayers JavaScript -->
+ <script src="https://cdn.jsdelivr.net/npm/ol@10.7.0/dist/ol.js"></script>
 
-  <style>
+ <style>
 
-    html,
-    body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-    }
+ html,
+ body {
+ margin: 0;
+ padding: 0;
+ width: 100%;
+ height: 100%;
+ }
 
-    #map {
-      width: 100%;
-      height: 100vh;
-    }
+ #map {
+ width: 100%;
+ height: 100vh;
+ }
 
 
-    /* Find My Location button */
+ /* Find My Location button */
+ #locateButton {
+ position: absolute;
+ top: 10px;
+ left: 50px;
+ z-index: 1000;
 
-    #locateButton {
-      position: absolute;
-      top: 10px;
-      left: 50px;
-      z-index: 1000;
+ background: white;
+ color: #333;
 
-      background: white;
-      color: #333;
+ border: 2px solid #0064FF;
+ border-radius: 6px;
 
-      border: 2px solid #0064FF;
-      border-radius: 6px;
+ padding: 10px 14px;
 
-      padding: 10px 14px;
+ font-size: 16px;
+ font-weight: bold;
 
-      font-size: 16px;
-      font-weight: bold;
+ cursor: pointer;
 
-      cursor: pointer;
+ box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+ }
 
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-    }
-
-    #locateButton:hover {
-      background: #f2f2f2;
-    }
-
-
-    /* Basemap selector */
-
-    #basemapControl {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      z-index: 1000;
-
-      background: white;
-      color: #333;
-
-      border-radius: 6px;
-
-      padding: 10px 14px;
-
-      font-family: Arial, sans-serif;
-      font-size: 14px;
-
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-    }
-
-    #basemapControl strong {
-      display: block;
-      margin-bottom: 6px;
-    }
-
-    #basemapControl label {
-      display: block;
-      margin-top: 5px;
-      cursor: pointer;
-    }
+ #locateButton:hover {
+ background: #f2f2f2;
+ }
 
 
-    /* Easement popup */
+ /* Basemap selector */
+ #basemapControl {
+ position: absolute;
+ top: 10px;
+ right: 10px;
+ z-index: 1000;
 
-    .ol-popup {
-      position: absolute;
+ background: white;
+ color: #333;
 
-      background-color: white;
+ border-radius: 6px;
 
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+ padding: 10px 14px;
 
-      padding: 15px;
+ font-family: Arial, sans-serif;
+ font-size: 14px;
 
-      border-radius: 8px;
-      border: 1px solid #cccccc;
+ box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+ }
 
-      min-width: 260px;
-      max-width: 350px;
+ #basemapControl strong {
+ display: block;
+ margin-bottom: 6px;
+ }
 
-      font-family: Arial, sans-serif;
-      font-size: 14px;
-
-      transform: translate(-50%, calc(-100% - 14px));
-    }
-
-
-    /* Popup pointer */
-
-    .ol-popup::after {
-      content: "";
-
-      position: absolute;
-
-      bottom: -10px;
-      left: 50%;
-
-      margin-left: -10px;
-
-      border-width: 10px 10px 0;
-      border-style: solid;
-
-      border-color: white transparent transparent transparent;
-    }
+ #basemapControl label {
+ display: block;
+ margin-top: 5px;
+ cursor: pointer;
+ }
 
 
-    /* Popup close button */
+ /* Easement popup */
+ .ol-popup {
+ position: absolute;
 
-    #popupCloser {
-      position: absolute;
+ background-color: white;
 
-      top: 5px;
-      right: 7px;
+ box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
 
-      background: transparent;
-      border: none;
+ padding: 15px;
 
-      color: #666;
+ border-radius: 8px;
+ border: 1px solid #cccccc;
 
-      font-size: 22px;
-      line-height: 22px;
+ min-width: 260px;
+ max-width: 350px;
 
-      cursor: pointer;
-    }
+ font-family: Arial, sans-serif;
+ font-size: 14px;
 
-
-    .popup-title {
-      color: #0066CC;
-
-      font-size: 17px;
-      font-weight: bold;
-
-      margin-bottom: 10px;
-
-      padding-right: 20px;
-    }
+ transform: translate(-50%, calc(-100% - 14px));
+ }
 
 
-    .popup-row {
-      margin-bottom: 6px;
-    }
+ /* Popup pointer */
+ .ol-popup::after {
+ content: "";
+
+ position: absolute;
+
+ bottom: -10px;
+ left: 50%;
+
+ margin-left: -10px;
+
+ border-width: 10px 10px 0;
+ border-style: solid;
+
+ border-color: white transparent transparent transparent;
+ }
 
 
-    .popup-label {
-      font-weight: bold;
-    }
+ /* Popup close button */
+ #popupCloser {
+ position: absolute;
 
-  </style>
+ top: 5px;
+ right: 7px;
+
+ background: transparent;
+ border: none;
+
+ color: #666;
+
+ font-size: 22px;
+ line-height: 22px;
+
+ cursor: pointer;
+ }
+
+
+ .popup-title {
+ color: #0066CC;
+
+ font-size: 17px;
+ font-weight: bold;
+
+ margin-bottom: 10px;
+
+ padding-right: 20px;
+ }
+
+
+ .popup-row {
+ margin-bottom: 6px;
+ }
+
+
+ .popup-label {
+ font-weight: bold;
+ }
+
+ </style>
 
 </head>
 
 
 <body>
 
-  <!-- Map -->
+ <!-- Map -->
+ <div id="map"></div>
 
-  <div id="map"></div>
 
+ <!-- Location button -->
+ <button id="locateButton" type="button">
+ 📍 Find My Location
+ </button>
 
-  <!-- Location button -->
 
-  <button
-    id="locateButton"
-    type="button"
-  >
-    📍 Find My Location
-  </button>
+ <!-- Basemap selector -->
+ <div id="basemapControl">
 
+ <strong>Basemap</strong>
 
-  <!-- Basemap selector -->
+ <label>
+ <input
+ type="radio"
+ name="basemap"
+ value="osm"
+ checked>
+ OpenStreetMap
+ </label>
 
-  <div id="basemapControl">
+ <label>
+ <input
+ type="radio"
+ name="basemap"
+ value="aerial">
+ Aerial
+ </label>
 
-    <strong>Basemap</strong>
+ </div>
 
-    <label>
-      <input
-        type="radio"
-        name="basemap"
-        value="osm"
-        checked
-      >
-      OpenStreetMap
-    </label>
 
-    <label>
-      <input
-        type="radio"
-        name="basemap"
-        value="aerial"
-      >
-      Aerial
-    </label>
+ <!-- Easement attribute popup -->
+ <div id="popup" class="ol-popup">
 
-  </div>
+ <button
+ id="popupCloser"
+ type="button"
+ aria-label="Close popup">
+ ×
+ </button>
 
+ <div id="popupContent"></div>
 
-  <!-- Easement attribute popup -->
+ </div>
 
-  <div
-    id="popup"
-    class="ol-popup"
-  >
 
-    <button
-      id="popupCloser"
-      type="button"
-      aria-label="Close popup"
-    >
-      ×
-    </button>
+ <script>
 
-    <div id="popupContent"></div>
+ // =====================================================
+ // OPENSTREETMAP BASEMAP
+ // =====================================================
 
-  </div>
+ const osmLayer = new ol.layer.Tile({
 
+ source: new ol.source.OSM(),
 
-  <script>
+ visible: true
 
-    // =====================================================
-    // OPENSTREETMAP BASEMAP
-    // =====================================================
+ });
 
-    const osmLayer = new ol.layer.Tile({
 
-      source: new ol.source.OSM(),
+ // =====================================================
+ // AERIAL BASEMAP
+ // =====================================================
 
-      visible: true
+ const aerialLayer = new ol.layer.Tile({
 
-    });
+ source: new ol.source.XYZ({
 
+ url:
+ 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
 
-    // =====================================================
-    // AERIAL BASEMAP
-    // =====================================================
+ attributions:
+ 'Tiles © Esri'
 
-    const aerialLayer = new ol.layer.Tile({
+ }),
 
-      source: new ol.source.XYZ({
+ visible: false
 
-        url:
-          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+ });
 
-        attributions:
-          'Tiles © Esri'
 
-      }),
+ // =====================================================
+ // MLR CONSERVATION EASEMENTS
+ // Load only features inside the current map extent
+ // =====================================================
 
-      visible: false
+ const geojsonFormat = new ol.format.GeoJSON();
 
-    });
 
+ const mlrSource = new ol.source.Vector({
 
-    // =====================================================
-    // GEOJSON FORMAT
-    // =====================================================
+ strategy: ol.loadingstrategy.bbox,
 
-    const geojsonFormat =
-      new ol.format.GeoJSON();
+ loader: function(extent, resolution, projection) {
 
+ const geometry = extent.join(',');
 
-    // =====================================================
-    // POLYGON-RING CORRECTION
-    //
-    // ArcGIS can sometimes return valid interior rings as
-    // separate polygon parts in GeoJSON. OpenLayers then
-    // fills those parts instead of displaying them as holes.
-    //
-    // These functions regroup rings according to spatial
-    // containment before OpenLayers renders the geometry.
-    // =====================================================
+ const url =
+ 'https://services3.arcgis.com/mtA9zsG1MSKLQNza/arcgis/rest/services/MLR_CE_Property_Boundaries_view/FeatureServer/0/query' +
+ '?where=1%3D1' +
+ '&geometry=' + encodeURIComponent(geometry) +
+ '&geometryType=esriGeometryEnvelope' +
+ '&inSR=32100' +
+ '&spatialRel=esriSpatialRelIntersects' +
+ '&outFields=*' +
+ '&returnGeometry=true' +
+ '&outSR=3857' +
+ '&f=geojson';
 
 
-    /*
-     * Calculate the absolute area enclosed by a ring.
-     */
+ fetch(url)
 
-    function getRingArea(ring) {
+ .then(function(response) {
 
-      let area = 0;
+ if (!response.ok) {
+ throw new Error(
+ 'MLR request failed: ' + response.status
+ );
+ }
 
+ return response.json();
 
-      for (
-        let index = 0;
-        index < ring.length - 1;
-        index++
-      ) {
+ })
 
-        const firstPoint =
-          ring[index];
+ .then(function(data) {
 
-        const secondPoint =
-          ring[index + 1];
+ console.log(
+ 'MLR features returned:',
+ data.features ? data.features.length : 0
+ );
 
 
-        area +=
+const features =
+geojsonFormat.readFeatures(data, {
 
-          firstPoint[0] *
-          secondPoint[1] -
+dataProjection: 'EPSG:3857',
 
-          secondPoint[0] *
-          firstPoint[1];
+featureProjection: 'EPSG:3857'
 
-      }
+});
 
 
-      return Math.abs(
-        area / 2
-      );
+// Prevent the same easement from being loaded
+// more than once by overlapping BBOX requests.
 
-    }
+const newFeatures = [];
 
 
-    /*
-     * Determine whether a coordinate lies on a ring edge.
-     */
+features.forEach(function(feature) {
 
-    function pointOnSegment(
-      point,
-      start,
-      end
-    ) {
+ const objectId =
+ feature.get('OBJECTID');
 
-      const crossProduct =
 
-        (point[1] - start[1]) *
-        (end[0] - start[0]) -
+ if (
+ objectId !== undefined &&
+ objectId !== null
+ ) {
 
-        (point[0] - start[0]) *
-        (end[1] - start[1]);
+  const featureId =
+  'MLR_' + objectId;
 
 
-      if (
-        Math.abs(crossProduct) >
-        0.000001
-      ) {
+  feature.setId(
+  featureId
+  );
 
-        return false;
 
-      }
+  // Only add the feature if it isn't already loaded
+  if (
+  !mlrSource.getFeatureById(featureId)
+  ) {
 
+   newFeatures.push(
+   feature
+   );
 
-      const dotProduct =
+  }
 
-        (point[0] - start[0]) *
-        (end[0] - start[0]) +
+ }
 
-        (point[1] - start[1]) *
-        (end[1] - start[1]);
+ else {
 
+  // Fallback in case OBJECTID is ever missing
+  newFeatures.push(
+  feature
+  );
 
-      if (
-        dotProduct < 0
-      ) {
+ }
 
-        return false;
+});
 
-      }
 
+mlrSource.addFeatures(
+newFeatures
+);
 
-      const squaredLength =
+ })
 
-        (end[0] - start[0]) *
-        (end[0] - start[0]) +
+ .catch(function(error) {
 
-        (end[1] - start[1]) *
-        (end[1] - start[1]);
+ console.error(
+ 'MLR layer error:',
+ error
+ );
 
+ mlrSource.removeLoadedExtent(extent);
 
-      return (
-        dotProduct <=
-        squaredLength
-      );
+ });
 
-    }
+ }
 
+ });
 
-    /*
-     * Determine whether a coordinate lies inside a ring.
-     *
-     * Points on the ring boundary count as inside.
-     */
 
-    function pointInRing(
-      point,
-      ring
-    ) {
 
-      let inside =
-        false;
+ // =====================================================
+ // MLR LAYER STYLE
+ // =====================================================
 
+ const mlrLayer = new ol.layer.Vector({
 
-      for (
-        let current = 0,
-            previous = ring.length - 1;
+ source: mlrSource,
 
-        current < ring.length;
+ style: new ol.style.Style({
 
-        previous = current++
-      ) {
+ stroke: new ol.style.Stroke({
+ color: '#0000FF',
+ width: 2
+ }),
 
-        const currentPoint =
-          ring[current];
+ fill: new ol.style.Fill({
+ color: 'rgba(0, 0, 255, 0.15)'
+ })
 
-        const previousPoint =
-          ring[previous];
+ })
 
+ });
 
-        if (
-          pointOnSegment(
-            point,
-            previousPoint,
-            currentPoint
-          )
-        ) {
 
-          return true;
 
-        }
+ // =====================================================
+ // SELECTED EASEMENT HIGHLIGHT
+ // =====================================================
 
+ const highlightSource = new ol.source.Vector();
 
-        const crossesHorizontalRay =
 
-          (
-            currentPoint[1] >
-            point[1]
-          ) !==
-          (
-            previousPoint[1] >
-            point[1]
-          );
+ const highlightLayer = new ol.layer.Vector({
 
+ source: highlightSource,
 
-        if (
-          crossesHorizontalRay
-        ) {
+ style: new ol.style.Style({
 
-          const intersectionX =
+ stroke: new ol.style.Stroke({
+ color: '#00FFFF',
+ width: 4
+ }),
 
-            (
-              (
-                previousPoint[0] -
-                currentPoint[0]
-              ) *
+ fill: new ol.style.Fill({
+ color: 'rgba(0, 255, 255, 0.25)'
+ })
 
-              (
-                point[1] -
-                currentPoint[1]
-              )
-            ) /
+ })
 
-            (
-              previousPoint[1] -
-              currentPoint[1]
-            ) +
+ });
 
-            currentPoint[0];
 
+ // Keep cyan highlight above normal easements
+ highlightLayer.setZIndex(50);
 
-          if (
-            point[0] <
-            intersectionX
-          ) {
 
-            inside =
-              !inside;
 
-          }
+ // =====================================================
+ // CREATE MAP
+ // =====================================================
 
-        }
+ const map = new ol.Map({
 
-      }
+ target: 'map',
 
+ layers: [
 
-      return inside;
+ osmLayer,
 
-    }
+ aerialLayer,
 
+ mlrLayer,
 
-    /*
-     * Return a representative coordinate for containment
-     * testing. The first nonduplicate coordinate is enough
-     * because a valid interior ring is spatially contained
-     * within its exterior ring.
-     */
+ highlightLayer
 
-    function getRingTestPoint(
-      ring
-    ) {
+ ],
 
-      if (
-        !ring ||
-        ring.length === 0
-      ) {
+ view: new ol.View({
 
-        return null;
+ center: ol.proj.fromLonLat([
+ -112.04,
+ 46.59
+ ]),
 
-      }
+ zoom: 7
 
+ })
 
-      return ring[0];
+ });
 
-    }
 
 
-    /*
-     * Collect every ring from Polygon or MultiPolygon
-     * geometry into one list.
-     */
+ // =====================================================
+ // BASEMAP SELECTOR
+ // =====================================================
 
-    function collectGeometryRings(
-      geometry
-    ) {
+ const basemapButtons =
+ document.querySelectorAll(
+ 'input[name="basemap"]'
+ );
 
-      const rings = [];
 
+ basemapButtons.forEach(function(button) {
 
-      if (
-        !geometry ||
-        !geometry.coordinates
-      ) {
+ button.addEventListener(
+ 'change',
+ function() {
 
-        return rings;
 
-      }
+ if (this.value === 'osm') {
 
+ osmLayer.setVisible(true);
 
-      if (
-        geometry.type ===
-        'Polygon'
-      ) {
+ aerialLayer.setVisible(false);
 
-        geometry.coordinates.forEach(
-          function(ring) {
+ }
 
-            if (
-              ring &&
-              ring.length >= 4
-            ) {
 
-              rings.push(
-                ring
-              );
+ if (this.value === 'aerial') {
 
-            }
+ osmLayer.setVisible(false);
 
-          }
-        );
+ aerialLayer.setVisible(true);
 
-      }
+ }
 
+ });
 
-      if (
-        geometry.type ===
-        'MultiPolygon'
-      ) {
+ });
 
-        geometry.coordinates.forEach(
-          function(polygon) {
 
-            polygon.forEach(
-              function(ring) {
 
-                if (
-                  ring &&
-                  ring.length >= 4
-                ) {
+ // =====================================================
+ // USER LOCATION MARKER
+ // =====================================================
 
-                  rings.push(
-                    ring
-                  );
+ const locationFeature = new ol.Feature();
 
-                }
 
-              }
-            );
+ locationFeature.setStyle(
 
-          }
-        );
+ new ol.style.Style({
 
-      }
+ image: new ol.style.Circle({
 
+ radius: 8,
 
-      return rings;
+ fill: new ol.style.Fill({
+ color: '#0064FF'
+ }),
 
-    }
+ stroke: new ol.style.Stroke({
+ color: '#FFFFFF',
+ width: 3
+ })
 
+ })
 
-    /*
-     * Rebuild a Polygon or MultiPolygon by containment.
-     *
-     * Nesting depth:
-     *
-     * 0 = exterior polygon
-     * 1 = hole
-     * 2 = island inside a hole
-     * 3 = hole inside that island
-     *
-     * Even depths become exterior polygon parts.
-     * Their immediate odd-depth children become holes.
-     */
+ })
 
-    function normalizePolygonGeometry(
-      geometry
-    ) {
+ );
 
-      if (
-        !geometry ||
-        (
-          geometry.type !== 'Polygon' &&
-          geometry.type !== 'MultiPolygon'
-        )
-      ) {
 
-        return geometry;
+ // =====================================================
+ // USER LOCATION LAYER
+ // =====================================================
 
-      }
+ const locationSource = new ol.source.Vector({
 
+ features: [
+ locationFeature
+ ]
 
-      const rawRings =
-        collectGeometryRings(
-          geometry
-        );
+ });
 
 
-      if (
-        rawRings.length === 0
-      ) {
+ const locationLayer = new ol.layer.Vector({
 
-        return geometry;
+ source: locationSource
 
-      }
+ });
 
 
-      const ringRecords =
-        rawRings.map(
-          function(ring, index) {
+ // Keep location dot above everything
+ locationLayer.setZIndex(100);
 
-            return {
 
-              index:
-                index,
+ map.addLayer(locationLayer);
 
-              ring:
-                ring,
 
-              area:
-                getRingArea(
-                  ring
-                ),
 
-              parent:
-                null,
+ // =====================================================
+ // EASEMENT ATTRIBUTE POPUP
+ // =====================================================
 
-              depth:
-                null
+ const popupElement =
+ document.getElementById('popup');
 
-            };
 
-          }
-        );
+ const popupContent =
+ document.getElementById('popupContent');
 
 
-      /*
-       * For each ring, find the smallest larger ring that
-       * spatially contains it. That ring is its parent.
-       */
+ const popupCloser =
+ document.getElementById('popupCloser');
 
-      ringRecords.forEach(
-        function(record) {
 
-          const testPoint =
-            getRingTestPoint(
-              record.ring
-            );
+ const popupOverlay = new ol.Overlay({
 
+ element: popupElement,
 
-          if (!testPoint) {
+ autoPan: {
 
-            return;
+ animation: {
+ duration: 250
+ }
 
-          }
+ }
 
+ });
 
-          let smallestParent =
-            null;
 
+ map.addOverlay(popupOverlay);
 
-          ringRecords.forEach(
-            function(candidate) {
 
-              if (
-                candidate.index ===
-                record.index
-              ) {
 
-                return;
+ // =====================================================
+ // SAFE ATTRIBUTE TEXT
+ // =====================================================
 
-              }
+ function safeText(value) {
 
+ if (
+ value === null ||
+ value === undefined ||
+ value === ''
+ ) {
 
-              if (
-                candidate.area <=
-                record.area
-              ) {
+ return 'Not available';
 
-                return;
+ }
 
-              }
 
+ return String(value)
 
-              if (
-                !pointInRing(
-                  testPoint,
-                  candidate.ring
-                )
-              ) {
+ .replace(/&/g, '&amp;')
 
-                return;
+ .replace(/</g, '&lt;')
 
-              }
+ .replace(/>/g, '&gt;')
 
+ .replace(/"/g, '&quot;')
 
-              if (
-                smallestParent === null ||
-                candidate.area <
-                smallestParent.area
-              ) {
+ .replace(/'/g, '&#039;');
 
-                smallestParent =
-                  candidate;
+ }
 
-              }
 
-            }
-          );
 
+ // =====================================================
+ // SHOW EASEMENT POPUP
+ // =====================================================
 
-          record.parent =
-            smallestParent;
+ function showEasementPopup(
+ feature,
+ coordinate
+ ) {
 
-        }
-      );
+ const ceNumber =
+ safeText(
+ feature.get('CE_NUM_ALL')
+ );
 
 
-      /*
-       * Calculate nesting depth by walking the parent chain.
-       */
+ const county =
+ safeText(
+ feature.get('COUNTY')
+ );
 
-      function calculateDepth(
-        record
-      ) {
 
-        if (
-          record.depth !== null
-        ) {
+ const acres =
+ safeText(
+ feature.get('TTL_DB_AC')
+ );
 
-          return record.depth;
 
-        }
+ const year =
+ safeText(
+ feature.get('YEAR_REC')
+ );
 
 
-        if (
-          record.parent === null
-        ) {
+ const watershed =
+ safeText(
+ feature.get('WATERSHED')
+ );
 
-          record.depth =
-            0;
 
-          return 0;
+ const ecosystem =
+ safeText(
+ feature.get('ECOSYSTEM')
+ );
 
-        }
 
+ const recordingInfo =
+ safeText(
+ feature.get('REC_INFO')
+ );
 
-        record.depth =
 
-          calculateDepth(
-            record.parent
-          ) + 1;
+ popupContent.innerHTML =
 
+ '<div class="popup-title">' +
 
-        return record.depth;
+ 'MLR CE #' +
+ ceNumber +
 
-      }
+ '</div>' +
 
 
-      ringRecords.forEach(
-        function(record) {
+ '<div class="popup-row">' +
 
-          calculateDepth(
-            record
-          );
+ '<span class="popup-label">' +
+ 'County:' +
+ '</span> ' +
 
-        }
-      );
+ county +
 
+ '</div>' +
 
-      /*
-       * Every even-depth ring becomes an exterior polygon.
-       * Its direct odd-depth children become its holes.
-       */
 
-      const correctedPolygons = [];
+ '<div class="popup-row">' +
 
+ '<span class="popup-label">' +
+ 'Acres:' +
+ '</span> ' +
 
-      ringRecords.forEach(
-        function(record) {
+ acres +
 
-          if (
-            record.depth % 2 !== 0
-          ) {
+ '</div>' +
 
-            return;
 
-          }
+ '<div class="popup-row">' +
 
+ '<span class="popup-label">' +
+ 'Year Recorded:' +
+ '</span> ' +
 
-          const polygonCoordinates = [
+ year +
 
-            record.ring
+ '</div>' +
 
-          ];
 
+ '<div class="popup-row">' +
 
-          ringRecords.forEach(
-            function(possibleHole) {
+ '<span class="popup-label">' +
+ 'Watershed:' +
+ '</span> ' +
 
-              if (
-                possibleHole.parent ===
-                record &&
-                possibleHole.depth ===
-                record.depth + 1
-              ) {
+ watershed +
 
-                polygonCoordinates.push(
-                  possibleHole.ring
-                );
+ '</div>' +
 
-              }
 
-            }
-          );
+ '<div class="popup-row">' +
 
+ '<span class="popup-label">' +
+ 'Ecosystem:' +
+ '</span> ' +
 
-          correctedPolygons.push(
-            polygonCoordinates
-          );
+ ecosystem +
 
-        }
-      );
+ '</div>' +
 
 
-      if (
-        correctedPolygons.length === 0
-      ) {
+ '<div class="popup-row">' +
 
-        return geometry;
+ '<span class="popup-label">' +
+ 'Recording Information:' +
+ '</span><br>' +
 
-      }
+ recordingInfo +
 
+ '</div>';
 
-      if (
-        correctedPolygons.length === 1
-      ) {
 
-        return {
+ popupOverlay.setPosition(
+ coordinate
+ );
 
-          type:
-            'Polygon',
+ }
 
-          coordinates:
-            correctedPolygons[0]
 
-        };
 
-      }
+ // =====================================================
+ // CLICK AN MLR EASEMENT
+ // =====================================================
 
+ map.on(
+ 'singleclick',
+ function(event) {
 
-      return {
 
-        type:
-          'MultiPolygon',
+ // Close existing popup
+ popupOverlay.setPosition(
+ undefined
+ );
 
-        coordinates:
-          correctedPolygons
 
-      };
+ // Remove any previous cyan selection
+ highlightSource.clear();
 
-    }
 
+ const clickedFeature =
+ map.forEachFeatureAtPixel(
 
-    /*
-     * Apply the polygon-ring correction to every returned
-     * GeoJSON feature before OpenLayers reads the response.
-     */
+ event.pixel,
 
-    function normalizeGeoJsonPolygons(
-      geoJson
-    ) {
+ function(feature, layer) {
 
-      if (
-        !geoJson ||
-        !Array.isArray(
-          geoJson.features
-        )
-      ) {
 
-        return geoJson;
+ // Only select actual MLR easements
+ if (
+ layer === mlrLayer
+ ) {
 
-      }
+ return feature;
 
+ }
 
-      geoJson.features.forEach(
-        function(feature) {
+ },
 
-          if (
-            feature &&
-            feature.geometry
-          ) {
+ {
 
-            feature.geometry =
-              normalizePolygonGeometry(
-                feature.geometry
-              );
+ // Makes tapping easements easier on mobile
+ hitTolerance: 5
 
-          }
+ }
 
-        }
-      );
+ );
 
 
-      return geoJson;
+ // Empty map space was clicked
+ if (!clickedFeature) {
 
-    }
+ return;
 
+ }
 
-    // =====================================================
-    // MLR CONSERVATION EASEMENTS
-    // Load only features inside the current map extent
-    // =====================================================
 
-    const mlrSource = new ol.source.Vector({
+ // =====================================================
+ // HIGHLIGHT SELECTED EASEMENT
+ // =====================================================
 
-      strategy:
-        ol.loadingstrategy.bbox,
+ const highlightedFeature =
+ clickedFeature.clone();
 
-      loader:
-        function(
-          extent,
-          resolution,
-          projection
-        ) {
 
-          const geometry =
-            extent.join(',');
+ highlightSource.addFeature(
+ highlightedFeature
+ );
 
 
-          const url =
+ // =====================================================
+ // SHOW ATTRIBUTE POPUP
+ // =====================================================
 
-            'https://services3.arcgis.com/mtA9zsG1MSKLQNza/arcgis/rest/services/MLR_CE_Property_Boundaries_view/FeatureServer/0/query' +
+ showEasementPopup(
 
-            '?where=1%3D1' +
+ clickedFeature,
 
-            '&geometry=' +
-            encodeURIComponent(
-              geometry
-            ) +
+ event.coordinate
 
-            '&geometryType=esriGeometryEnvelope' +
+ );
 
-            '&inSR=3857' +
+ }
 
-            '&spatialRel=esriSpatialRelIntersects' +
+ );
 
-            '&outFields=*' +
 
-            '&returnGeometry=true' +
 
-            '&outSR=3857' +
+ // =====================================================
+ // CLOSE POPUP AND CLEAR HIGHLIGHT
+ // =====================================================
 
-            '&f=geojson';
+ popupCloser.addEventListener(
+ 'click',
+ function() {
 
 
-          fetch(url)
+ // Close popup
+ popupOverlay.setPosition(
+ undefined
+ );
 
-            .then(
-              function(response) {
 
-                if (
-                  !response.ok
-                ) {
+ // Remove cyan selection
+ highlightSource.clear();
 
-                  throw new Error(
+ }
+ );
 
-                    'MLR request failed: ' +
-                    response.status
 
-                  );
 
-                }
+ // =====================================================
+ // FIND MY LOCATION WITH CONTINUOUS TRACKING
+ // =====================================================
 
+ const locateButton =
+ document.getElementById('locateButton');
 
-                return response.json();
 
-              }
-            )
+ let watchId = null;
 
-            .then(
-              function(data) {
+ let following = false;
 
-                if (
-                  data.error
-                ) {
 
-                  throw new Error(
+ locateButton.addEventListener('click', function() {
 
-                    data.error.message ||
-                    'ArcGIS returned an error.'
 
-                  );
+ if (!navigator.geolocation) {
 
-                }
+ alert(
+ 'Your device does not support location services.'
+ );
 
+ return;
 
-                /*
-                 * Correct the Polygon/MultiPolygon ring
-                 * structure before OpenLayers reads it.
-                 */
+ }
 
-                const normalizedData =
-                  normalizeGeoJsonPolygons(
-                    data
-                  );
 
+ // =====================================================
+ // STOP FOLLOWING
+ // =====================================================
 
-                const features =
-                  geojsonFormat.readFeatures(
+ if (following) {
 
-                    normalizedData,
+ if (watchId !== null) {
 
-                    {
+ navigator.geolocation.clearWatch(
+ watchId
+ );
 
-                      dataProjection:
-                        'EPSG:3857',
+ }
 
-                      featureProjection:
-                        'EPSG:3857'
+ watchId = null;
 
-                    }
+ following = false;
 
-                  );
+ locateButton.innerHTML =
+ '📍 Find My Location';
 
+ return;
 
-                /*
-                 * Prevent overlapping bbox requests from
-                 * adding the same OBJECTID more than once.
-                 */
+ }
 
-                const newFeatures = [];
 
+ // =====================================================
+ // START FOLLOWING
+ // =====================================================
 
-                features.forEach(
-                  function(feature) {
+ following = true;
 
-                    const objectId =
-                      feature.get(
-                        'OBJECTID'
-                      );
+ locateButton.innerHTML =
+ '⏹ Stop Following';
 
 
-                    if (
-                      objectId !== undefined &&
-                      objectId !== null
-                    ) {
+ watchId =
+ navigator.geolocation.watchPosition(
 
-                      const featureId =
 
-                        'MLR_' +
-                        objectId;
+ // -----------------------------------------------------
+ // LOCATION SUCCESS
+ // -----------------------------------------------------
 
+ function(position) {
 
-                      feature.setId(
-                        featureId
-                      );
+ const longitude =
+ position.coords.longitude;
 
+ const latitude =
+ position.coords.latitude;
 
-                      if (
-                        !mlrSource.getFeatureById(
-                          featureId
-                        )
-                      ) {
 
-                        newFeatures.push(
-                          feature
-                        );
+ const coordinates =
+ ol.proj.fromLonLat([
 
-                      }
+ longitude,
 
-                    }
+ latitude
 
-                    else {
+ ]);
 
-                      /*
-                       * If OBJECTID is unexpectedly absent,
-                       * allow the feature to load normally.
-                       */
 
-                      newFeatures.push(
-                        feature
-                      );
+ // Move the location dot
+ locationFeature.setGeometry(
 
-                    }
+ new ol.geom.Point(
+ coordinates
+ )
 
-                  }
-                );
+ );
 
 
-                mlrSource.addFeatures(
-                  newFeatures
-                );
+ // Keep map centered on user
+ map.getView().setCenter(
+ coordinates
+ );
 
 
-                console.log(
+ // Zoom in if needed
+ if (
+ map.getView().getZoom() < 16
+ ) {
 
-                  'MLR features returned:',
+ map.getView().setZoom(
+ 16
+ );
 
-                  features.length,
+ }
 
-                  'New features added:',
+ },
 
-                  newFeatures.length
 
-                );
+ // -----------------------------------------------------
+ // LOCATION ERROR
+ // -----------------------------------------------------
 
-              }
-            )
+ function(error) {
 
-            .catch(
-              function(error) {
+ console.error(
+ 'Location error:',
+ error
+ );
 
-                console.error(
 
-                  'MLR layer error:',
+ if (watchId !== null) {
 
-                  error
+ navigator.geolocation.clearWatch(
+ watchId
+ );
 
-                );
+ }
 
 
-                mlrSource.removeLoadedExtent(
-                  extent
-                );
+ watchId = null;
 
-              }
-            );
+ following = false;
 
-        }
 
-    });
+ locateButton.innerHTML =
+ '📍 Find My Location';
 
 
-    // =====================================================
-    // MLR LAYER STYLE
-    // =====================================================
+ let message =
+ 'Unable to determine your location.';
 
-    const mlrLayer =
-      new ol.layer.Vector({
 
-        source:
-          mlrSource,
+ if (error.code === 1) {
 
-        style:
-          new ol.style.Style({
+ message =
+ 'Location permission was denied. Please allow location access for this website and try again.';
 
-            stroke:
-              new ol.style.Stroke({
+ }
 
-                color:
-                  '#0000FF',
 
-                width:
-                  2
+ if (error.code === 2) {
 
-              }),
+ message =
+ 'Your location is currently unavailable. Please try again.';
 
-            fill:
-              new ol.style.Fill({
+ }
 
-                color:
-                  'rgba(0, 0, 255, 0.15)'
 
-              })
+ if (error.code === 3) {
 
-          })
+ message =
+ 'Location request timed out. Please try again.';
 
-      });
+ }
 
 
-    // =====================================================
-    // SELECTED EASEMENT HIGHLIGHT
-    // =====================================================
+ alert(message);
 
-    const highlightSource =
-      new ol.source.Vector();
+ },
 
 
-    const highlightLayer =
-      new ol.layer.Vector({
+ // -----------------------------------------------------
+ // GPS OPTIONS
+ // -----------------------------------------------------
 
-        source:
-          highlightSource,
+ {
+ enableHighAccuracy: true,
 
-        style:
-          new ol.style.Style({
+ timeout: 15000,
 
-            stroke:
-              new ol.style.Stroke({
+ maximumAge: 2000
+ }
 
-                color:
-                  '#00FFFF',
+ );
 
-                width:
-                  4
+ });
 
-              }),
-
-            fill:
-              new ol.style.Fill({
-
-                color:
-                  'rgba(0, 255, 255, 0.25)'
-
-              })
-
-          })
-
-      });
-
-
-    highlightLayer.setZIndex(
-      50
-    );
-
-
-    // =====================================================
-    // CREATE MAP
-    // =====================================================
-
-    const map =
-      new ol.Map({
-
-        target:
-          'map',
-
-        layers: [
-
-          osmLayer,
-
-          aerialLayer,
-
-          mlrLayer,
-
-          highlightLayer
-
-        ],
-
-        view:
-          new ol.View({
-
-            center:
-              ol.proj.fromLonLat([
-
-                -112.04,
-
-                46.59
-
-              ]),
-
-            zoom:
-              7
-
-          })
-
-      });
-
-
-    // =====================================================
-    // BASEMAP SELECTOR
-    // =====================================================
-
-    const basemapButtons =
-      document.querySelectorAll(
-
-        'input[name="basemap"]'
-
-      );
-
-
-    basemapButtons.forEach(
-      function(button) {
-
-        button.addEventListener(
-          'change',
-          function() {
-
-            if (
-              this.value ===
-              'osm'
-            ) {
-
-              osmLayer.setVisible(
-                true
-              );
-
-              aerialLayer.setVisible(
-                false
-              );
-
-            }
-
-
-            if (
-              this.value ===
-              'aerial'
-            ) {
-
-              osmLayer.setVisible(
-                false
-              );
-
-              aerialLayer.setVisible(
-                true
-              );
-
-            }
-
-          }
-        );
-
-      }
-    );
-
-
-    // =====================================================
-    // USER LOCATION MARKER
-    // =====================================================
-
-    const locationFeature =
-      new ol.Feature();
-
-
-    locationFeature.setStyle(
-
-      new ol.style.Style({
-
-        image:
-          new ol.style.Circle({
-
-            radius:
-              8,
-
-            fill:
-              new ol.style.Fill({
-
-                color:
-                  '#0064FF'
-
-              }),
-
-            stroke:
-              new ol.style.Stroke({
-
-                color:
-                  '#FFFFFF',
-
-                width:
-                  3
-
-              })
-
-          })
-
-      })
-
-    );
-
-
-    // =====================================================
-    // USER LOCATION LAYER
-    // =====================================================
-
-    const locationSource =
-      new ol.source.Vector({
-
-        features: [
-
-          locationFeature
-
-        ]
-
-      });
-
-
-    const locationLayer =
-      new ol.layer.Vector({
-
-        source:
-          locationSource
-
-      });
-
-
-    locationLayer.setZIndex(
-      100
-    );
-
-
-    map.addLayer(
-      locationLayer
-    );
-
-
-    // =====================================================
-    // EASEMENT ATTRIBUTE POPUP
-    // =====================================================
-
-    const popupElement =
-      document.getElementById(
-        'popup'
-      );
-
-
-    const popupContent =
-      document.getElementById(
-        'popupContent'
-      );
-
-
-    const popupCloser =
-      document.getElementById(
-        'popupCloser'
-      );
-
-
-    const popupOverlay =
-      new ol.Overlay({
-
-        element:
-          popupElement,
-
-        autoPan: {
-
-          animation: {
-
-            duration:
-              250
-
-          }
-
-        }
-
-      });
-
-
-    map.addOverlay(
-      popupOverlay
-    );
-
-
-    // =====================================================
-    // SAFE ATTRIBUTE TEXT
-    // =====================================================
-
-    function safeText(
-      value
-    ) {
-
-      if (
-        value === null ||
-        value === undefined ||
-        value === ''
-      ) {
-
-        return 'Not available';
-
-      }
-
-
-      return String(value)
-
-        .replace(
-          /&/g,
-          '&amp;'
-        )
-
-        .replace(
-          /</g,
-          '&lt;'
-        )
-
-        .replace(
-          />/g,
-          '&gt;'
-        )
-
-        .replace(
-          /"/g,
-          '&quot;'
-        )
-
-        .replace(
-          /'/g,
-          '&#039;'
-        );
-
-    }
-
-
-    // =====================================================
-    // SHOW EASEMENT POPUP
-    // =====================================================
-
-    function showEasementPopup(
-      feature,
-      coordinate
-    ) {
-
-      const ceNumber =
-        safeText(
-          feature.get(
-            'CE_NUM_ALL'
-          )
-        );
-
-
-      const county =
-        safeText(
-          feature.get(
-            'COUNTY'
-          )
-        );
-
-
-      const acres =
-        safeText(
-          feature.get(
-            'TTL_DB_AC'
-          )
-        );
-
-
-      const year =
-        safeText(
-          feature.get(
-            'YEAR_REC'
-          )
-        );
-
-
-      const watershed =
-        safeText(
-          feature.get(
-            'WATERSHED'
-          )
-        );
-
-
-      const ecosystem =
-        safeText(
-          feature.get(
-            'ECOSYSTEM'
-          )
-        );
-
-
-      const recordingInfo =
-        safeText(
-          feature.get(
-            'REC_INFO'
-          )
-        );
-
-
-      popupContent.innerHTML =
-
-        '<div class="popup-title">' +
-
-        'MLR CE #' +
-        ceNumber +
-
-        '</div>' +
-
-
-        '<div class="popup-row">' +
-
-        '<span class="popup-label">' +
-        'County:' +
-        '</span> ' +
-
-        county +
-
-        '</div>' +
-
-
-        '<div class="popup-row">' +
-
-        '<span class="popup-label">' +
-        'Acres:' +
-        '</span> ' +
-
-        acres +
-
-        '</div>' +
-
-
-        '<div class="popup-row">' +
-
-        '<span class="popup-label">' +
-        'Year Recorded:' +
-        '</span> ' +
-
-        year +
-
-        '</div>' +
-
-
-        '<div class="popup-row">' +
-
-        '<span class="popup-label">' +
-        'Watershed:' +
-        '</span> ' +
-
-        watershed +
-
-        '</div>' +
-
-
-        '<div class="popup-row">' +
-
-        '<span class="popup-label">' +
-        'Ecosystem:' +
-        '</span> ' +
-
-        ecosystem +
-
-        '</div>' +
-
-
-        '<div class="popup-row">' +
-
-        '<span class="popup-label">' +
-        'Recording Information:' +
-        '</span><br>' +
-
-        recordingInfo +
-
-        '</div>';
-
-
-      popupOverlay.setPosition(
-        coordinate
-      );
-
-    }
-
-
-    // =====================================================
-    // CLICK AN MLR EASEMENT
-    // =====================================================
-
-    map.on(
-      'singleclick',
-      function(event) {
-
-        popupOverlay.setPosition(
-          undefined
-        );
-
-
-        highlightSource.clear();
-
-
-        const clickedFeature =
-          map.forEachFeatureAtPixel(
-
-            event.pixel,
-
-            function(
-              feature,
-              layer
-            ) {
-
-              if (
-                layer ===
-                mlrLayer
-              ) {
-
-                return feature;
-
-              }
-
-            },
-
-            {
-
-              hitTolerance:
-                5
-
-            }
-
-          );
-
-
-        if (
-          !clickedFeature
-        ) {
-
-          return;
-
-        }
-
-
-        const highlightedFeature =
-          clickedFeature.clone();
-
-
-        highlightSource.addFeature(
-          highlightedFeature
-        );
-
-
-        showEasementPopup(
-
-          clickedFeature,
-
-          event.coordinate
-
-        );
-
-      }
-    );
-
-
-    // =====================================================
-    // CLOSE POPUP AND CLEAR HIGHLIGHT
-    // =====================================================
-
-    popupCloser.addEventListener(
-      'click',
-      function() {
-
-        popupOverlay.setPosition(
-          undefined
-        );
-
-
-        highlightSource.clear();
-
-      }
-    );
-
-
-    // =====================================================
-    // FIND MY LOCATION WITH CONTINUOUS TRACKING
-    // =====================================================
-
-    const locateButton =
-      document.getElementById(
-        'locateButton'
-      );
-
-
-    let watchId =
-      null;
-
-
-    let following =
-      false;
-
-
-    locateButton.addEventListener(
-      'click',
-      function() {
-
-        if (
-          !navigator.geolocation
-        ) {
-
-          alert(
-            'Your device does not support location services.'
-          );
-
-          return;
-
-        }
-
-
-        // =================================================
-        // STOP FOLLOWING
-        // =================================================
-
-        if (
-          following
-        ) {
-
-          if (
-            watchId !== null
-          ) {
-
-            navigator.geolocation.clearWatch(
-              watchId
-            );
-
-          }
-
-
-          watchId =
-            null;
-
-
-          following =
-            false;
-
-
-          locateButton.innerHTML =
-            '📍 Find My Location';
-
-
-          return;
-
-        }
-
-
-        // =================================================
-        // START FOLLOWING
-        // =================================================
-
-        following =
-          true;
-
-
-        locateButton.innerHTML =
-          '⏹ Stop Following';
-
-
-        watchId =
-          navigator.geolocation.watchPosition(
-
-
-            // ---------------------------------------------
-            // LOCATION SUCCESS
-            // ---------------------------------------------
-
-            function(position) {
-
-              const longitude =
-                position.coords.longitude;
-
-
-              const latitude =
-                position.coords.latitude;
-
-
-              const coordinates =
-                ol.proj.fromLonLat([
-
-                  longitude,
-
-                  latitude
-
-                ]);
-
-
-              locationFeature.setGeometry(
-
-                new ol.geom.Point(
-                  coordinates
-                )
-
-              );
-
-
-              map.getView().setCenter(
-                coordinates
-              );
-
-
-              if (
-                map.getView().getZoom() <
-                16
-              ) {
-
-                map.getView().setZoom(
-                  16
-                );
-
-              }
-
-            },
-
-
-            // ---------------------------------------------
-            // LOCATION ERROR
-            // ---------------------------------------------
-
-            function(error) {
-
-              console.error(
-
-                'Location error:',
-
-                error
-
-              );
-
-
-              if (
-                watchId !== null
-              ) {
-
-                navigator.geolocation.clearWatch(
-                  watchId
-                );
-
-              }
-
-
-              watchId =
-                null;
-
-
-              following =
-                false;
-
-
-              locateButton.innerHTML =
-                '📍 Find My Location';
-
-
-              let message =
-                'Unable to determine your location.';
-
-
-              if (
-                error.code === 1
-              ) {
-
-                message =
-                  'Location permission was denied. Please allow location access for this website and try again.';
-
-              }
-
-
-              if (
-                error.code === 2
-              ) {
-
-                message =
-                  'Your location is currently unavailable. Please try again.';
-
-              }
-
-
-              if (
-                error.code === 3
-              ) {
-
-                message =
-                  'Location request timed out. Please try again.';
-
-              }
-
-
-              alert(
-                message
-              );
-
-            },
-
-
-            // ---------------------------------------------
-            // GPS OPTIONS
-            // ---------------------------------------------
-
-            {
-
-              enableHighAccuracy:
-                true,
-
-              timeout:
-                15000,
-
-              maximumAge:
-                2000
-
-            }
-
-          );
-
-      }
-    );
-
-  </script>
+ </script>
 
 </body>
 
