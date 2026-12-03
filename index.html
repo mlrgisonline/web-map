@@ -79,6 +79,96 @@
 
 
     /* ==================================================
+       CE SEARCH
+       ================================================== */
+
+    #ceSearch {
+      position: absolute;
+      top: 65px;
+      left: 10px;
+      z-index: 1000;
+
+      background: white;
+
+      padding: 9px;
+
+      border-radius: 6px;
+
+      font-family: Arial, sans-serif;
+
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+
+
+    #ceSearchRow {
+      display: flex;
+      gap: 5px;
+    }
+
+
+    #ceSearchInput {
+      box-sizing: border-box;
+
+      width: 125px;
+
+      padding: 7px;
+
+      border: 1px solid #888;
+      border-radius: 4px;
+
+      font-size: 14px;
+    }
+
+
+    #ceSearchButton {
+      padding: 7px 11px;
+
+      background: #0066CC;
+      color: white;
+
+      border: none;
+      border-radius: 4px;
+
+      font-size: 14px;
+      font-weight: bold;
+
+      cursor: pointer;
+    }
+
+
+    #ceSearchButton:hover {
+      background: #004F9E;
+    }
+
+
+    #ceSearchButton:disabled {
+      background: #777;
+      cursor: wait;
+    }
+
+
+    #ceSearchMessage {
+      min-height: 15px;
+      max-width: 205px;
+
+      margin-top: 5px;
+
+      font-size: 12px;
+      color: #333;
+    }
+
+
+    #ceSearchMessage.success {
+      color: #176B24;
+    }
+
+
+    #ceSearchMessage.error {
+      color: #B00020;
+    }
+
+
+    /* ==================================================
        BASEMAP SELECTOR
        ================================================== */
 
@@ -197,6 +287,44 @@
       font-weight: bold;
     }
 
+
+    /* ==================================================
+       MOBILE ADJUSTMENTS
+       ================================================== */
+
+    @media (max-width: 600px) {
+
+      #locateButton {
+        left: 45px;
+
+        padding: 8px 10px;
+
+        font-size: 13px;
+      }
+
+
+      #ceSearch {
+        top: 58px;
+      }
+
+
+      #basemapControl {
+        top: 120px;
+        right: 8px;
+
+        padding: 9px 11px;
+
+        font-size: 12px;
+      }
+
+
+      .ol-popup {
+        min-width: 220px;
+        max-width: 280px;
+      }
+
+    }
+
   </style>
 
 </head>
@@ -222,6 +350,39 @@
   >
     📍 Find My Location
   </button>
+
+
+  <!-- ==================================================
+       CE SEARCH
+       ================================================== -->
+
+  <div id="ceSearch">
+
+    <div id="ceSearchRow">
+
+      <input
+        id="ceSearchInput"
+        type="text"
+        placeholder="Enter CE #"
+        aria-label="Enter CE number"
+        autocomplete="off"
+      >
+
+      <button
+        id="ceSearchButton"
+        type="button"
+      >
+        Search
+      </button>
+
+    </div>
+
+    <div
+      id="ceSearchMessage"
+      aria-live="polite"
+    ></div>
+
+  </div>
 
 
   <!-- ==================================================
@@ -301,6 +462,17 @@
 
 
     // =====================================================
+    // CONSTANTS
+    // =====================================================
+
+    const MLR_QUERY_URL =
+      'https://services3.arcgis.com/mtA9zsG1MSKLQNza/' +
+      'arcgis/rest/services/' +
+      'MLR_CE_Property_Boundaries_view/' +
+      'FeatureServer/0/query';
+
+
+    // =====================================================
     // OPENSTREETMAP
     // =====================================================
 
@@ -318,7 +490,6 @@
 
     // =====================================================
     // WORLD IMAGERY
-    //
     // Base imagery used by Imagery Hybrid
     // =====================================================
 
@@ -329,7 +500,8 @@
           new ol.source.XYZ({
 
             url:
-              'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+              'https://server.arcgisonline.com/ArcGIS/rest/services/' +
+              'World_Imagery/MapServer/tile/{z}/{y}/{x}',
 
             attributions:
               'Tiles © Esri'
@@ -353,7 +525,8 @@
           new ol.source.XYZ({
 
             url:
-              'https://server.arcgisonline.com/arcgis/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+              'https://server.arcgisonline.com/arcgis/rest/services/' +
+              'World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
 
             attributions:
               'Tiles © Esri'
@@ -368,9 +541,13 @@
 
     // =====================================================
     // ESRI HYBRID REFERENCE VECTOR SOURCE
-    //
-    // Provides roads, boundaries, labels, railways, etc.
     // =====================================================
+
+    const hybridVectorTileUrl =
+      'https://basemaps.arcgis.com/arcgis/rest/services/' +
+      'World_Basemap_v2/VectorTileServer/' +
+      'tile/{z}/{y}/{x}.pbf';
+
 
     const hybridVectorSource =
       new ol.source.VectorTile({
@@ -379,8 +556,7 @@
           new ol.format.MVT(),
 
         url:
-          'https://basemaps.arcgis.com/arcgis/rest/services/' +
-          'World_Basemap_v2/VectorTileServer/tile/{z}/{y}/{x}.pbf',
+          hybridVectorTileUrl,
 
         attributions:
           'Sources: Esri, TomTom, Garmin, FAO, NOAA, USGS, ' +
@@ -447,7 +623,6 @@
 
       .then(function(styleJson) {
 
-
         const sourceNames =
           Object.keys(
             styleJson.sources || {}
@@ -470,7 +645,7 @@
 
 
         /*
-         * Force the style to use the correct
+         * Force the style to use the verified
          * ArcGIS VectorTileServer endpoint.
          */
 
@@ -480,10 +655,7 @@
             'vector',
 
           tiles: [
-
-            'https://basemaps.arcgis.com/arcgis/rest/services/' +
-            'World_Basemap_v2/VectorTileServer/tile/{z}/{y}/{x}.pbf'
-
+            hybridVectorTileUrl
           ],
 
           minzoom:
@@ -510,11 +682,6 @@
 
       .then(function() {
 
-        /*
-         * Diagnostic remains available in F12 Console,
-         * but nothing is displayed in the basemap box.
-         */
-
         console.log(
           'Esri Hybrid Reference style loaded.'
         );
@@ -535,8 +702,7 @@
     // =====================================================
     // MLR CONSERVATION EASEMENTS
     //
-    // IMPORTANT:
-    // Keep EsriJSON. This fixed the polygon-hole problem.
+    // EsriJSON preserves the polygon holes correctly.
     // =====================================================
 
     const esriFormat =
@@ -557,17 +723,13 @@
             projection
           ) {
 
-
             const geometry =
               extent.join(',');
 
 
             const url =
 
-              'https://services3.arcgis.com/mtA9zsG1MSKLQNza/' +
-              'arcgis/rest/services/' +
-              'MLR_CE_Property_Boundaries_view/' +
-              'FeatureServer/0/query' +
+              MLR_QUERY_URL +
 
               '?where=1%3D1' +
 
@@ -613,7 +775,6 @@
 
               .then(function(data) {
 
-
                 if (data.error) {
 
                   throw new Error(
@@ -649,7 +810,6 @@
                 features.forEach(
                   function(feature) {
 
-
                     const objectId =
                       feature.get(
                         'OBJECTID'
@@ -660,7 +820,6 @@
                       objectId !== undefined &&
                       objectId !== null
                     ) {
-
 
                       const featureId =
 
@@ -686,7 +845,6 @@
                       }
 
                     }
-
 
                     else {
 
@@ -829,8 +987,6 @@
 
     // =====================================================
     // CREATE MAP
-    //
-    // Statewide Montana opening view
     // =====================================================
 
     const map =
@@ -859,10 +1015,6 @@
         view:
           new ol.View({
 
-            /*
-             * Approximate statewide Montana center.
-             */
-
             center:
               ol.proj.fromLonLat([
 
@@ -871,11 +1023,6 @@
                 47.00
 
               ]),
-
-            /*
-             * Zoom 6 displays a statewide view instead
-             * of opening tightly around Helena.
-             */
 
             zoom:
               8
@@ -898,15 +1045,10 @@
     basemapButtons.forEach(
       function(button) {
 
-
         button.addEventListener(
           'change',
           function() {
 
-
-            // ---------------------------------------------
-            // OPENSTREETMAP
-            // ---------------------------------------------
 
             if (
               this.value ===
@@ -917,16 +1059,13 @@
                 true
               );
 
-
               aerialLayer.setVisible(
                 false
               );
 
-
               topoLayer.setVisible(
                 false
               );
-
 
               hybridReferenceLayer.setVisible(
                 false
@@ -934,10 +1073,6 @@
 
             }
 
-
-            // ---------------------------------------------
-            // IMAGERY HYBRID
-            // ---------------------------------------------
 
             if (
               this.value ===
@@ -948,16 +1083,13 @@
                 false
               );
 
-
               aerialLayer.setVisible(
                 true
               );
 
-
               topoLayer.setVisible(
                 false
               );
-
 
               hybridReferenceLayer.setVisible(
                 true
@@ -965,10 +1097,6 @@
 
             }
 
-
-            // ---------------------------------------------
-            // TOPOGRAPHIC
-            // ---------------------------------------------
 
             if (
               this.value ===
@@ -979,16 +1107,13 @@
                 false
               );
 
-
               aerialLayer.setVisible(
                 false
               );
 
-
               topoLayer.setVisible(
                 true
               );
-
 
               hybridReferenceLayer.setVisible(
                 false
@@ -1055,9 +1180,7 @@
       new ol.source.Vector({
 
         features: [
-
           locationFeature
-
         ]
 
       });
@@ -1137,7 +1260,6 @@
       value
     ) {
 
-
       if (
         value === null ||
         value === undefined ||
@@ -1187,7 +1309,6 @@
       feature,
       coordinate
     ) {
-
 
       const ceNumber =
         safeText(
@@ -1329,13 +1450,120 @@
 
 
     // =====================================================
+    // GET A GOOD POPUP LOCATION FOR A FEATURE
+    // =====================================================
+
+    function getFeaturePopupCoordinate(
+      feature
+    ) {
+
+      const geometry =
+        feature.getGeometry();
+
+
+      if (!geometry) {
+
+        return null;
+
+      }
+
+
+      if (
+        geometry.getType() ===
+        'Polygon'
+      ) {
+
+        return geometry
+          .getInteriorPoint()
+          .getCoordinates();
+
+      }
+
+
+      if (
+        geometry.getType() ===
+        'MultiPolygon'
+      ) {
+
+        const coordinates =
+          geometry
+            .getInteriorPoints()
+            .getCoordinates();
+
+
+        if (
+          coordinates.length > 0
+        ) {
+
+          return coordinates[0];
+
+        }
+
+      }
+
+
+      return ol.extent.getCenter(
+        geometry.getExtent()
+      );
+
+    }
+
+
+    // =====================================================
+    // STOP LOCATION TRACKING
+    //
+    // Used when searching so GPS does not immediately pull
+    // the map away from the searched easement.
+    // =====================================================
+
+    const locateButton =
+      document.getElementById(
+        'locateButton'
+      );
+
+
+    let watchId =
+      null;
+
+
+    let following =
+      false;
+
+
+    function stopLocationTracking() {
+
+      if (
+        watchId !== null
+      ) {
+
+        navigator.geolocation.clearWatch(
+          watchId
+        );
+
+      }
+
+
+      watchId =
+        null;
+
+
+      following =
+        false;
+
+
+      locateButton.innerHTML =
+        '📍 Find My Location';
+
+    }
+
+
+    // =====================================================
     // CLICK AN MLR EASEMENT
     // =====================================================
 
     map.on(
       'singleclick',
       function(event) {
-
 
         popupOverlay.setPosition(
           undefined
@@ -1354,7 +1582,6 @@
               feature,
               layer
             ) {
-
 
               if (
                 layer ===
@@ -1415,7 +1642,6 @@
       'click',
       function() {
 
-
         popupOverlay.setPosition(
           undefined
         );
@@ -1428,27 +1654,454 @@
 
 
     // =====================================================
-    // FIND MY LOCATION WITH CONTINUOUS TRACKING
+    // CE NUMBER SEARCH
     // =====================================================
 
-    const locateButton =
+    const ceSearchInput =
       document.getElementById(
-        'locateButton'
+        'ceSearchInput'
       );
 
 
-    let watchId =
-      null;
+    const ceSearchButton =
+      document.getElementById(
+        'ceSearchButton'
+      );
 
 
-    let following =
-      false;
+    const ceSearchMessage =
+      document.getElementById(
+        'ceSearchMessage'
+      );
 
+
+    function setSearchMessage(
+      message,
+      messageType
+    ) {
+
+      ceSearchMessage.textContent =
+        message;
+
+
+      ceSearchMessage.className =
+        messageType || '';
+
+    }
+
+
+    function normalizeCENumber(
+      enteredValue
+    ) {
+
+      let ceNumber =
+        enteredValue.trim();
+
+
+      /*
+       * Remove optional prefixes:
+       *
+       * CE 003
+       * CE#003
+       * CE-003
+       */
+
+      ceNumber =
+        ceNumber.replace(
+
+          /^CE[\s#-]*/i,
+
+          ''
+
+        );
+
+
+      ceNumber =
+        ceNumber.trim();
+
+
+      /*
+       * Numeric CE values are stored with three digits:
+       *
+       * 3   becomes 003
+       * 27  becomes 027
+       * 125 remains 125
+       */
+
+      if (
+        /^\d+$/.test(
+          ceNumber
+        )
+      ) {
+
+        while (
+          ceNumber.length < 3
+        ) {
+
+          ceNumber =
+            '0' +
+            ceNumber;
+
+        }
+
+      }
+
+
+      return ceNumber;
+
+    }
+
+
+    function searchForCE() {
+
+      const ceNumber =
+        normalizeCENumber(
+          ceSearchInput.value
+        );
+
+
+      if (!ceNumber) {
+
+        setSearchMessage(
+          'Enter a CE number.',
+          'error'
+        );
+
+
+        ceSearchInput.focus();
+
+
+        return;
+
+      }
+
+
+      ceSearchInput.value =
+        ceNumber;
+
+
+      ceSearchButton.disabled =
+        true;
+
+
+      setSearchMessage(
+        'Searching...',
+        ''
+      );
+
+
+      /*
+       * Stop GPS tracking so the map remains on the
+       * searched conservation easement.
+       */
+
+      stopLocationTracking();
+
+
+      /*
+       * Escape apostrophes for the ArcGIS SQL expression.
+       */
+
+      const safeCENumber =
+        ceNumber.replace(
+
+          /'/g,
+
+          "''"
+
+        );
+
+
+      const whereClause =
+
+        "CE_NUM_ALL='" +
+
+        safeCENumber +
+
+        "'";
+
+
+      const searchUrl =
+
+        MLR_QUERY_URL +
+
+        '?where=' +
+
+        encodeURIComponent(
+          whereClause
+        ) +
+
+        '&outFields=*' +
+
+        '&returnGeometry=true' +
+
+        '&outSR=3857' +
+
+        '&f=json';
+
+
+      fetch(searchUrl)
+
+
+        .then(function(response) {
+
+          if (!response.ok) {
+
+            throw new Error(
+              'Search request failed: ' +
+              response.status
+            );
+
+          }
+
+
+          return response.json();
+
+        })
+
+
+        .then(function(data) {
+
+          if (data.error) {
+
+            throw new Error(
+              data.error.message ||
+              'ArcGIS returned a search error.'
+            );
+
+          }
+
+
+          if (
+            !data.features ||
+            data.features.length === 0
+          ) {
+
+            highlightSource.clear();
+
+
+            popupOverlay.setPosition(
+              undefined
+            );
+
+
+            setSearchMessage(
+
+              'CE #' +
+              ceNumber +
+              ' not found.',
+
+              'error'
+
+            );
+
+
+            return;
+
+          }
+
+
+          const searchFeatures =
+            esriFormat.readFeatures(
+
+              data,
+
+              {
+
+                featureProjection:
+                  'EPSG:3857'
+
+              }
+
+            );
+
+
+          if (
+            searchFeatures.length === 0
+          ) {
+
+            throw new Error(
+              'No readable geometry was returned.'
+            );
+
+          }
+
+
+          /*
+           * Highlight all geometry returned for this CE.
+           */
+
+          highlightSource.clear();
+
+
+          searchFeatures.forEach(
+            function(feature) {
+
+              highlightSource.addFeature(
+                feature.clone()
+              );
+
+            }
+          );
+
+
+          /*
+           * Zoom to the complete search result.
+           */
+
+          const searchExtent =
+            highlightSource.getExtent();
+
+
+          if (
+            ol.extent.isEmpty(
+              searchExtent
+            )
+          ) {
+
+            throw new Error(
+              'The search result has no valid extent.'
+            );
+
+          }
+
+
+          map.getView().fit(
+
+            searchExtent,
+
+            {
+
+              padding: [
+                90,
+                90,
+                90,
+                90
+              ],
+
+              duration:
+                800,
+
+              maxZoom:
+                16
+
+            }
+
+          );
+
+
+          setSearchMessage(
+
+            'Found CE #' +
+            ceNumber +
+            '.',
+
+            'success'
+
+          );
+
+
+          /*
+           * Open the popup after the zoom animation.
+           */
+
+          const firstFeature =
+            searchFeatures[0];
+
+
+          const popupCoordinate =
+            getFeaturePopupCoordinate(
+              firstFeature
+            );
+
+
+          if (popupCoordinate) {
+
+            window.setTimeout(
+              function() {
+
+                showEasementPopup(
+
+                  firstFeature,
+
+                  popupCoordinate
+
+                );
+
+              },
+
+              850
+
+            );
+
+          }
+
+        })
+
+
+        .catch(function(error) {
+
+          console.error(
+            'CE search error:',
+            error
+          );
+
+
+          setSearchMessage(
+            'Search failed. Check the browser console.',
+            'error'
+          );
+
+        })
+
+
+        .then(function() {
+
+          ceSearchButton.disabled =
+            false;
+
+        });
+
+    }
+
+
+    ceSearchButton.addEventListener(
+      'click',
+      function() {
+
+        searchForCE();
+
+      }
+    );
+
+
+    ceSearchInput.addEventListener(
+      'keydown',
+      function(event) {
+
+        if (
+          event.key ===
+          'Enter'
+        ) {
+
+          event.preventDefault();
+
+
+          searchForCE();
+
+        }
+
+      }
+    );
+
+
+    // =====================================================
+    // FIND MY LOCATION WITH CONTINUOUS TRACKING
+    // =====================================================
 
     locateButton.addEventListener(
       'click',
       function() {
-
 
         if (
           !navigator.geolocation
@@ -1472,28 +2125,7 @@
           following
         ) {
 
-
-          if (
-            watchId !== null
-          ) {
-
-            navigator.geolocation.clearWatch(
-              watchId
-            );
-
-          }
-
-
-          watchId =
-            null;
-
-
-          following =
-            false;
-
-
-          locateButton.innerHTML =
-            '📍 Find My Location';
+          stopLocationTracking();
 
 
           return;
@@ -1522,7 +2154,6 @@
             // ---------------------------------------------
 
             function(position) {
-
 
               const longitude =
                 position.coords.longitude;
@@ -1576,34 +2207,13 @@
 
             function(error) {
 
-
               console.error(
                 'Location error:',
                 error
               );
 
 
-              if (
-                watchId !== null
-              ) {
-
-                navigator.geolocation.clearWatch(
-                  watchId
-                );
-
-              }
-
-
-              watchId =
-                null;
-
-
-              following =
-                false;
-
-
-              locateButton.innerHTML =
-                '📍 Find My Location';
+              stopLocationTracking();
 
 
               let message =
